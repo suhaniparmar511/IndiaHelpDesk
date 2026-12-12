@@ -1,9 +1,16 @@
 # Dependencies
 node_modules/
 
+# Generated output
+.next/
+dist/
+build/
+coverage/
+
 # Environment variables
 .env
-.env*.local
+.env.*
+!.env.example
 
 # Logs
 *.log
