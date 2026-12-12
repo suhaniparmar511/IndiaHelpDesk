@@ -1,0 +1,380 @@
+[
+  {
+    "name": "Digital Gujarat",
+    "url": "https://www.digitalgujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.digitalgujarat.gov.in/"
+  },
+  {
+    "name": "Gujarat Government",
+    "url": "https://gujaratindia.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://gujaratindia.gov.in/Index"
+  },
+  {
+    "name": "AnyRoR",
+    "url": "https://anyror.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://anyror.gujarat.gov.in/"
+  },
+  {
+    "name": "e-Milkat",
+    "url": "https://e-milkat.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://e-milkat.gujarat.gov.in/"
+  },
+  {
+    "name": "iORA",
+    "url": "https://iora.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://iora.gujarat.gov.in/"
+  },
+  {
+    "name": "GARVI",
+    "url": "https://garvi.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://garvi.gujarat.gov.in/"
+  },
+  {
+    "name": "iKhedut",
+    "url": "https://ikhedut.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://ikhedut.gujarat.gov.in/"
+  },
+  {
+    "name": "e-SamajKalyan",
+    "url": "https://www.esamajkalyan.gujarat.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "ERR_TLS_CERT_ALTNAME_INVALID"
+  },
+  {
+    "name": "OJAS",
+    "url": "https://ojas.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://ojas.gujarat.gov.in/"
+  },
+  {
+    "name": "GPSC",
+    "url": "https://gpsc.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://gpsc.gujarat.gov.in/"
+  },
+  {
+    "name": "GSSSB",
+    "url": "https://gsssb.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://gsssb.gujarat.gov.in/Index"
+  },
+  {
+    "name": "eNagar",
+    "url": "https://enagar.gujarat.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED"
+  },
+  {
+    "name": "SWAGAT",
+    "url": "https://swagat.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://swagat.gujarat.gov.in/"
+  },
+  {
+    "name": "Gujarat SSO",
+    "url": "https://gujaratsso.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://gujaratsso.gujarat.gov.in/"
+  },
+  {
+    "name": "Gujarat Skill Development Mission",
+    "url": "https://skills.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://skills.gujarat.gov.in/"
+  },
+  {
+    "name": "Gujarat Revenue Department",
+    "url": "https://revenuedepartment.gujarat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://revenuedepartment.gujarat.gov.in/"
+  },
+  {
+    "name": "National Portal of India",
+    "url": "https://www.india.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.india.gov.in/"
+  },
+  {
+    "name": "Government Services Directory",
+    "url": "https://services.india.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "ENOTFOUND"
+  },
+  {
+    "name": "myScheme",
+    "url": "https://www.myscheme.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.myscheme.gov.in/"
+  },
+  {
+    "name": "IGOD",
+    "url": "https://igod.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+    "name": "DBT Bharat",
+    "url": "https://dbtbharat.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://dbtbharat.gov.in/"
+  },
+  {
+    "name": "UMANG",
+    "url": "https://web.umang.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://web.umang.gov.in/"
+  },
+  {
+    "name": "DigiLocker",
+    "url": "https://www.digilocker.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.digilocker.gov.in/"
+  },
+  {
+    "name": "UIDAI",
+    "url": "https://uidai.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE"
+  },
+  {
+    "name": "Income Tax",
+    "url": "https://www.incometax.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.incometax.gov.in/iec/foportal/"
+  },
+  {
+    "name": "Passport Seva",
+    "url": "https://www.passportindia.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.passportindia.gov.in/psp"
+  },
+  {
+    "name": "Voters Service Portal",
+    "url": "https://voters.eci.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://voters.eci.gov.in/"
+  },
+  {
+    "name": "Parivahan",
+    "url": "https://parivahan.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://parivahan.gov.in/"
+  },
+  {
+    "name": "Sarathi",
+    "url": "https://sarathi.parivahan.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "ECONNRESET"
+  },
+  {
+    "name": "Vahan",
+    "url": "https://vahan.parivahan.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://parivahan.gov.in/"
+  },
+  {
+    "name": "e-Challan",
+    "url": "https://echallan.parivahan.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://echallan.parivahan.gov.in/"
+  },
+  {
+    "name": "EPFO",
+    "url": "https://www.epfindia.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.epfo.gov.in/"
+  },
+  {
+    "name": "e-Shram",
+    "url": "https://eshram.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://eshram.gov.in/"
+  },
+  {
+    "name": "National Career Service",
+    "url": "https://www.ncs.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://ncs.gov.in/"
+  },
+  {
+    "name": "Udyam Registration",
+    "url": "https://udyamregistration.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://udyamregistration.gov.in/"
+  },
+  {
+    "name": "GST Portal",
+    "url": "https://www.gst.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.gst.gov.in/"
+  },
+  {
+    "name": "National Scholarship Portal",
+    "url": "https://scholarships.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://scholarships.gov.in/"
+  },
+  {
+    "name": "PM-KISAN",
+    "url": "https://pmkisan.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+    "name": "PMFBY",
+    "url": "https://pmfby.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://pmfby.gov.in/"
+  },
+  {
+    "name": "PM-JAY",
+    "url": "https://pmjay.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "AbortError"
+  },
+  {
+    "name": "PM Ujjwala",
+    "url": "https://www.pmuy.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.pmuy.gov.in/index.aspx"
+  },
+  {
+    "name": "PM Surya Ghar",
+    "url": "https://pmsuryaghar.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://pmsuryaghar.gov.in/"
+  },
+  {
+    "name": "PMAY Urban",
+    "url": "https://pmay-urban.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "AbortError"
+  },
+  {
+    "name": "PMAY Gramin",
+    "url": "https://pmayg.dord.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://pmayg.dord.gov.in/netiayHome/Home.aspx"
+  },
+  {
+    "name": "PM Vishwakarma",
+    "url": "https://pmvishwakarma.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://pmvishwakarma.gov.in/"
+  },
+  {
+    "name": "PM SVANidhi",
+    "url": "https://pmsvanidhi.mohua.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://pmsvanidhi.mohua.gov.in/"
+  },
+  {
+    "name": "MUDRA",
+    "url": "https://www.mudra.org.in/",
+    "status": 0,
+    "ok": false,
+    "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+    "name": "NSAP",
+    "url": "https://nsap.nic.in/",
+    "status": 0,
+    "ok": false,
+    "error": "ENOTFOUND"
+  },
+  {
+    "name": "MGNREGA",
+    "url": "https://nrega.dord.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://nrega.dord.gov.in/Nregahome/MGNREGA_new/Nrega_home.aspx"
+  },
+  {
+    "name": "Skill India Digital",
+    "url": "https://www.skillindiadigital.gov.in/",
+    "status": 404,
+    "ok": false,
+    "finalUrl": "https://www.skillindiadigital.gov.in/"
+  },
+  {
+    "name": "Women and Child Development",
+    "url": "https://wcd.gov.in/",
+    "status": 0,
+    "ok": false,
+    "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+    "name": "Department of Fisheries",
+    "url": "https://dof.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.dof.gov.in/"
+  },
+  {
+    "name": "Department of Animal Husbandry",
+    "url": "https://dahd.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://www.dahd.gov.in/"
+  },
+  {
+    "name": "CPGRAMS",
+    "url": "https://pgportal.gov.in/",
+    "status": 200,
+    "ok": true,
+    "finalUrl": "https://pgportal.gov.in/"
+  }
+]

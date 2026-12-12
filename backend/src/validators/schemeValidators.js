@@ -1,0 +1,80 @@
+const { z } = require("zod");
+const { CONTENT_STATUSES, SCHEME_TYPES } = require("../constants");
+const {
+  multilingualArraySchema,
+  multilingualRequiredStringSchema,
+  multilingualStringSchema,
+  objectIdSchema,
+  slugSchema,
+} = require("./commonSchemas");
+
+const schemeFields = {
+  name: multilingualRequiredStringSchema,
+  slug: slugSchema,
+  shortDescription: multilingualStringSchema,
+  description: multilingualStringSchema,
+  category: objectIdSchema,
+  department: z.string().trim().max(200),
+  governmentLevel: z.enum(["central", "state"]),
+  state: z.string().trim().max(100),
+  beneficiaryGroup: z.string().trim().max(120),
+  schemeType: z.enum(SCHEME_TYPES),
+  eligibility: multilingualStringSchema,
+  benefits: multilingualStringSchema,
+  financialAssistance: multilingualStringSchema,
+  importantDates: multilingualStringSchema,
+  audience: z.string().trim().max(100),
+  requiredDocuments: multilingualArraySchema,
+  applicationProcess: multilingualArraySchema,
+  officialPortalName: z.string().trim().max(200),
+  officialApplicationUrl: z.string().trim().url().or(z.literal("")),
+  officialWebsite: z.string().trim().url().or(z.literal("")),
+  officialSources: z.array(objectIdSchema),
+  image: z.string().trim().max(500),
+  launchDate: z.coerce.date().nullable(),
+  lastDate: z.coerce.date().nullable(),
+  tags: z.array(z.string().trim()),
+  keywords: z.array(z.string().trim()),
+  aliases: z.array(z.string().trim()),
+  featured: z.boolean(),
+  status: z.enum(CONTENT_STATUSES),
+};
+
+const createSchemeSchema = z.object({
+  name: schemeFields.name,
+  slug: schemeFields.slug,
+  shortDescription: schemeFields.shortDescription.optional(),
+  description: schemeFields.description.optional(),
+  category: schemeFields.category,
+  department: schemeFields.department.optional().default(""),
+  governmentLevel: schemeFields.governmentLevel.optional().default("central"),
+  state: schemeFields.state.optional().default("All India"),
+  beneficiaryGroup: schemeFields.beneficiaryGroup.optional().default(""),
+  schemeType: schemeFields.schemeType.optional().default("central"),
+  eligibility: schemeFields.eligibility.optional(),
+  benefits: schemeFields.benefits.optional(),
+  financialAssistance: schemeFields.financialAssistance.optional(),
+  importantDates: schemeFields.importantDates.optional(),
+  audience: schemeFields.audience.optional(),
+  requiredDocuments: schemeFields.requiredDocuments.optional(),
+  applicationProcess: schemeFields.applicationProcess.optional(),
+  officialPortalName: schemeFields.officialPortalName.optional(),
+  officialApplicationUrl: schemeFields.officialApplicationUrl.optional(),
+  officialWebsite: schemeFields.officialWebsite.optional(),
+  officialSources: schemeFields.officialSources.optional().default([]),
+  image: schemeFields.image.optional(),
+  launchDate: schemeFields.launchDate.optional(),
+  lastDate: schemeFields.lastDate.optional(),
+  tags: schemeFields.tags.optional().default([]),
+  keywords: schemeFields.keywords.optional().default([]),
+  aliases: schemeFields.aliases.optional().default([]),
+  featured: schemeFields.featured.optional().default(false),
+  status: schemeFields.status.optional().default("draft"),
+});
+
+const updateSchemeSchema = z.object(schemeFields).partial();
+
+module.exports = {
+  createSchemeSchema,
+  updateSchemeSchema,
+};
