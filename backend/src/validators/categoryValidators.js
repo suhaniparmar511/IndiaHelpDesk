@@ -13,6 +13,8 @@ const categoryFields = {
   icon: z.string().trim().max(80),
   image: z.string().trim().max(300),
   displayOrder: z.number().int().min(0),
+  featured: z.boolean(),
+  isActive: z.boolean(),
   subcategories: z.array(
     z.object({
       name: multilingualStringSchema,
@@ -29,6 +31,8 @@ const createCategorySchema = z.object({
   icon: categoryFields.icon.optional().default(""),
   image: categoryFields.image.optional().default(""),
   displayOrder: categoryFields.displayOrder.optional().default(0),
+  featured: categoryFields.featured.optional().default(false),
+  isActive: categoryFields.isActive.optional().default(true),
   subcategories: categoryFields.subcategories.optional().default([]),
   status: categoryFields.status.optional().default("published"),
 });

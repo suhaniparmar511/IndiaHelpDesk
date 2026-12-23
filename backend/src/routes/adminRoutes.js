@@ -62,6 +62,7 @@ router.patch(
 
 // Admin Services CMS aliases (/api/admin/services/*)
 router.get("/services", serviceController.list);
+router.post("/services/bulk-import", serviceController.bulkImport);
 router.get("/services/:id", validate(idParamSchema, "params"), serviceController.getById);
 router.post("/services", validate(createServiceSchema), serviceController.create);
 router.put(

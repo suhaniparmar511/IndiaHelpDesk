@@ -48,6 +48,7 @@ const localizedTextSchema = z.object({
   en: z.string(),
   hi: z.string(),
   gu: z.string(),
+  mr: z.string(),
 });
 
 const categoryFormSchema = z.object({
@@ -73,9 +74,14 @@ const INPUT_CLASS =
 
 function mapCategoryValues(cat?: CategoryRecord | null): CategoryFormValues {
   return {
-    name: cat?.name ?? { en: "", hi: "", gu: "" },
+    name: { en: cat?.name?.en ?? "", hi: cat?.name?.hi ?? "", gu: cat?.name?.gu ?? "", mr: cat?.name?.mr ?? "" },
     slug: cat?.slug ?? "",
-    description: cat?.description ?? { en: "", hi: "", gu: "" },
+    description: {
+      en: cat?.description?.en ?? "",
+      hi: cat?.description?.hi ?? "",
+      gu: cat?.description?.gu ?? "",
+      mr: cat?.description?.mr ?? "",
+    },
     icon: cat?.icon || "Folder",
     displayOrder: cat?.displayOrder ?? 0,
     status: cat?.status ?? "published",
@@ -327,6 +333,7 @@ export default function AdminCategoriesPage() {
                     en: Boolean(watchedName?.en?.trim()),
                     hi: Boolean(watchedName?.hi?.trim()),
                     gu: Boolean(watchedName?.gu?.trim()),
+                    mr: Boolean(watchedName?.mr?.trim()),
                   }}
                 />
               </div>

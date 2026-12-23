@@ -29,6 +29,7 @@ const localizedTextSchema = z.object({
   en: z.string(),
   hi: z.string(),
   gu: z.string(),
+  mr: z.string(),
 });
 
 const faqItemSchema = z.object({
@@ -53,7 +54,7 @@ const guideFormSchema = z.object({
   importantInstructionsText: localizedTextSchema,
   commonMistakesText: localizedTextSchema,
   faqs: z.array(faqItemSchema),
-  language: z.enum(["en", "hi", "gu", "all"]),
+  language: z.enum(["en", "hi", "gu", "mr", "all"]),
   status: z.enum(["draft", "published", "archived"]),
   metaTitle: z.string(),
   metaDescription: z.string(),
@@ -78,31 +79,53 @@ function mapGuideValues(record?: ServiceGuideRecord): GuideFormValues {
       : "";
 
   return {
-    title: record?.title ?? { en: "", hi: "", gu: "" },
+    title: { en: record?.title?.en ?? "", hi: record?.title?.hi ?? "", gu: record?.title?.gu ?? "", mr: record?.title?.mr ?? "" },
     slug: record?.slug ?? "",
     service: serviceId,
-    introduction: record?.introduction ?? { en: "", hi: "", gu: "" },
+    introduction: {
+      en: record?.introduction?.en ?? "",
+      hi: record?.introduction?.hi ?? "",
+      gu: record?.introduction?.gu ?? "",
+      mr: record?.introduction?.mr ?? "",
+    },
     applicationStepsText: {
       en: arrayToLines(record?.applicationSteps?.en),
       hi: arrayToLines(record?.applicationSteps?.hi),
       gu: arrayToLines(record?.applicationSteps?.gu),
+      mr: arrayToLines(record?.applicationSteps?.mr),
     },
     requiredDocumentsText: {
       en: arrayToLines(record?.requiredDocuments?.en),
       hi: arrayToLines(record?.requiredDocuments?.hi),
       gu: arrayToLines(record?.requiredDocuments?.gu),
+      mr: arrayToLines(record?.requiredDocuments?.mr),
     },
     importantInstructionsText: {
       en: arrayToLines(record?.importantInstructions?.en),
       hi: arrayToLines(record?.importantInstructions?.hi),
       gu: arrayToLines(record?.importantInstructions?.gu),
+      mr: arrayToLines(record?.importantInstructions?.mr),
     },
     commonMistakesText: {
       en: arrayToLines(record?.commonMistakes?.en),
       hi: arrayToLines(record?.commonMistakes?.hi),
       gu: arrayToLines(record?.commonMistakes?.gu),
+      mr: arrayToLines(record?.commonMistakes?.mr),
     },
-    faqs: record?.faqs ?? [],
+    faqs: (record?.faqs ?? []).map((f) => ({
+      question: {
+        en: f.question?.en ?? "",
+        hi: f.question?.hi ?? "",
+        gu: f.question?.gu ?? "",
+        mr: f.question?.mr ?? "",
+      },
+      answer: {
+        en: f.answer?.en ?? "",
+        hi: f.answer?.hi ?? "",
+        gu: f.answer?.gu ?? "",
+        mr: f.answer?.mr ?? "",
+      },
+    })),
     language: record?.guideLanguage ?? "all",
     status: record?.status ?? "draft",
     metaTitle: record?.seo?.metaTitle ?? "",
@@ -163,27 +186,32 @@ export function GuideForm({ mode, initialData }: GuideFormProps) {
         en: linesToArray(values.applicationStepsText.en),
         hi: linesToArray(values.applicationStepsText.hi),
         gu: linesToArray(values.applicationStepsText.gu),
+        mr: linesToArray(values.applicationStepsText.mr),
       },
       requiredDocuments: {
         en: linesToArray(values.requiredDocumentsText.en),
         hi: linesToArray(values.requiredDocumentsText.hi),
         gu: linesToArray(values.requiredDocumentsText.gu),
+        mr: linesToArray(values.requiredDocumentsText.mr),
       },
       importantInstructions: {
         en: linesToArray(values.importantInstructionsText.en),
         hi: linesToArray(values.importantInstructionsText.hi),
         gu: linesToArray(values.importantInstructionsText.gu),
+        mr: linesToArray(values.importantInstructionsText.mr),
       },
       commonMistakes: {
         en: linesToArray(values.commonMistakesText.en),
         hi: linesToArray(values.commonMistakesText.hi),
         gu: linesToArray(values.commonMistakesText.gu),
+        mr: linesToArray(values.commonMistakesText.mr),
       },
       faqs: values.faqs.filter(
         (faq) =>
           faq.question.en.trim() ||
           faq.question.hi.trim() ||
-          faq.question.gu.trim()
+          faq.question.gu.trim() ||
+          faq.question.mr?.trim()
       ),
       language: values.language,
       status: values.status as ContentStatus,
@@ -286,10 +314,11 @@ export function GuideForm({ mode, initialData }: GuideFormProps) {
               Primary Guide Language Scope
             </label>
             <select className={INPUT_CLASS} {...register("language")}>
-              <option value="all">All Languages (EN, HI, GU)</option>
+              <option value="all">All Languages (EN, HI, GU, MR)</option>
               <option value="en">English</option>
               <option value="hi">Hindi</option>
               <option value="gu">Gujarati</option>
+              <option value="mr">Marathi</option>
             </select>
           </div>
 
@@ -324,6 +353,7 @@ export function GuideForm({ mode, initialData }: GuideFormProps) {
               en: Boolean(watchedTitle?.en?.trim() && watchedIntro?.en?.trim()),
               hi: Boolean(watchedTitle?.hi?.trim()),
               gu: Boolean(watchedTitle?.gu?.trim()),
+              mr: Boolean(watchedTitle?.mr?.trim()),
             }}
           />
         </div>
@@ -432,8 +462,8 @@ export function GuideForm({ mode, initialData }: GuideFormProps) {
             size="sm"
             onClick={() =>
               append({
-                question: { en: "", hi: "", gu: "" },
-                answer: { en: "", hi: "", gu: "" },
+                question: { en: "", hi: "", gu: "", mr: "" },
+                answer: { en: "", hi: "", gu: "", mr: "" },
               })
             }
           >

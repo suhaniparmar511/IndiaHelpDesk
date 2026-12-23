@@ -23,18 +23,21 @@ const multilingualRequiredStringSchema = z.object({
   en: z.string().trim().min(1, "English text is required"),
   hi: z.string().trim().optional().default(""),
   gu: z.string().trim().optional().default(""),
+  mr: z.string().trim().optional().default(""),
 });
 
 const multilingualStringSchema = z.object({
   en: z.string().trim().optional().default(""),
   hi: z.string().trim().optional().default(""),
   gu: z.string().trim().optional().default(""),
+  mr: z.string().trim().optional().default(""),
 });
 
 const multilingualArraySchema = z.object({
   en: z.array(z.string().trim().min(1)).optional().default([]),
   hi: z.array(z.string().trim().min(1)).optional().default([]),
   gu: z.array(z.string().trim().min(1)).optional().default([]),
+  mr: z.array(z.string().trim().min(1)).optional().default([]),
 });
 
 const statusUpdateSchema = z.object({

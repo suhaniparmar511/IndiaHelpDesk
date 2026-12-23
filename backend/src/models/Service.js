@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const {
   CONTENT_STATUSES,
+  GOVERNMENT_LEVELS,
   SERVICE_TYPES,
   VERIFICATION_STATUSES,
 } = require("../constants");
@@ -29,12 +30,16 @@ const serviceSchema = new mongoose.Schema(
     },
     subcategory: { type: String, trim: true, default: "" },
     department: { type: String, trim: true, default: "" },
+    ministry: { type: String, trim: true, default: "" },
     governmentLevel: {
       type: String,
-      enum: ["central", "state", "local"],
+      enum: GOVERNMENT_LEVELS,
       default: "central",
     },
     state: { type: String, trim: true, default: "All India" },
+    unionTerritory: { type: String, trim: true, default: "" },
+    district: { type: String, trim: true, default: "" },
+    applicableRegions: [{ type: String, trim: true }],
     beneficiaryGroup: { type: String, trim: true, default: "" },
     serviceType: {
       type: String,
@@ -49,6 +54,11 @@ const serviceSchema = new mongoose.Schema(
     whoCanApply: { type: multilingualArraySchema, default: () => ({}) },
     optionalDocuments: { type: multilingualArraySchema, default: () => ({}) },
     trackingGuide: { type: multilingualStringSchema, default: () => ({}) },
+    trackingUrl: { type: String, trim: true, default: "" },
+    importantNotes: { type: multilingualArraySchema, default: () => ({}) },
+    relatedServices: [{ type: mongoose.Schema.Types.ObjectId, ref: "Service" }],
+    relatedSchemes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Scheme" }],
+    icon: { type: String, trim: true, default: "" },
     faqs: [
       {
         _id: false,
@@ -87,6 +97,9 @@ const serviceSchema = new mongoose.Schema(
 
 serviceSchema.index({ status: 1, featured: -1, createdAt: -1 });
 serviceSchema.index({ category: 1, state: 1, serviceType: 1 });
+serviceSchema.index({ status: 1, governmentLevel: 1, state: 1 });
+serviceSchema.index({ status: 1, category: 1, subcategory: 1 });
+serviceSchema.index({ district: 1 });
 serviceSchema.index({ verificationStatus: 1 });
 serviceSchema.index({
   "title.en": "text",

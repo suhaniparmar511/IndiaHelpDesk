@@ -140,6 +140,56 @@ export const aiAssistantService = {
     return res.data.data;
   },
 
+  async transcribeVoice(audioBlob: Blob, language: LanguageCode) {
+    const form = new FormData();
+    const ext = audioBlob.type.includes("mp4")
+      ? "m4a"
+      : audioBlob.type.includes("ogg")
+      ? "ogg"
+      : audioBlob.type.includes("wav")
+      ? "wav"
+      : "webm";
+    form.append("file", audioBlob, `recording.${ext}`);
+    form.append("language", language);
+
+    const res = await userApiClient.post<
+      Envelope<{
+        provider: "cloudflare" | "browser";
+        model: string;
+        fallback: boolean;
+        language: LanguageCode;
+        bcp47: string;
+        transcript: string;
+      }> & { text?: string }
+    >("/ai/voice/transcribe", form, {
+      timeout: 65000,
+    });
+    const data = res.data.data;
+    if (!data.transcript && res.data.text) {
+      data.transcript = res.data.text;
+    }
+    return data;
+  },
+
+  async speakVoice(payload: {
+    text: string;
+    language: LanguageCode;
+    speakingRate?: number;
+  }) {
+    const res = await userApiClient.post<
+      Envelope<{
+        provider: "browser";
+        fallback: boolean;
+        language: LanguageCode;
+        bcp47: string;
+        speakingRate: number;
+        audioContentBase64: string | null;
+        mimeType: string | null;
+      }>
+    >("/ai/voice/speak", payload);
+    return res.data.data;
+  },
+
   // Admin AI endpoints
   async getAdminStats() {
     const res = await apiClient.get<Envelope<AiStatsDto>>("/admin/ai/stats");

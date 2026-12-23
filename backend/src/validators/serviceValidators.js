@@ -1,5 +1,9 @@
 const { z } = require("zod");
-const { CONTENT_STATUSES, SERVICE_TYPES } = require("../constants");
+const {
+  CONTENT_STATUSES,
+  GOVERNMENT_LEVELS,
+  SERVICE_TYPES,
+} = require("../constants");
 const {
   multilingualArraySchema,
   multilingualRequiredStringSchema,
@@ -16,8 +20,12 @@ const serviceFields = {
   category: objectIdSchema,
   subcategory: z.string().trim().max(120),
   department: z.string().trim().max(200),
-  governmentLevel: z.enum(["central", "state", "local"]),
+  ministry: z.string().trim().max(200),
+  governmentLevel: z.enum(GOVERNMENT_LEVELS),
   state: z.string().trim().max(100),
+  unionTerritory: z.string().trim().max(100),
+  district: z.string().trim().max(120),
+  applicableRegions: z.array(z.string().trim()),
   beneficiaryGroup: z.string().trim().max(120),
   serviceType: z.enum(SERVICE_TYPES),
   eligibility: multilingualStringSchema,
@@ -28,6 +36,9 @@ const serviceFields = {
   whoCanApply: multilingualArraySchema,
   optionalDocuments: multilingualArraySchema,
   trackingGuide: multilingualStringSchema,
+  trackingUrl: z.string().trim().url().or(z.literal("")),
+  importantNotes: multilingualArraySchema,
+  icon: z.string().trim().max(80),
   faqs: z.array(
     z.object({
       question: multilingualStringSchema,
@@ -54,8 +65,12 @@ const createServiceSchema = z.object({
   category: serviceFields.category,
   subcategory: serviceFields.subcategory.optional().default(""),
   department: serviceFields.department.optional().default(""),
+  ministry: serviceFields.ministry.optional().default(""),
   governmentLevel: serviceFields.governmentLevel.optional().default("central"),
   state: serviceFields.state.optional().default("All India"),
+  unionTerritory: serviceFields.unionTerritory.optional().default(""),
+  district: serviceFields.district.optional().default(""),
+  applicableRegions: serviceFields.applicableRegions.optional().default([]),
   beneficiaryGroup: serviceFields.beneficiaryGroup.optional().default(""),
   serviceType: serviceFields.serviceType.optional().default("central"),
   eligibility: serviceFields.eligibility.optional(),
@@ -66,6 +81,9 @@ const createServiceSchema = z.object({
   whoCanApply: serviceFields.whoCanApply.optional(),
   optionalDocuments: serviceFields.optionalDocuments.optional(),
   trackingGuide: serviceFields.trackingGuide.optional(),
+  trackingUrl: serviceFields.trackingUrl.optional().default(""),
+  importantNotes: serviceFields.importantNotes.optional(),
+  icon: serviceFields.icon.optional().default(""),
   faqs: serviceFields.faqs.optional().default([]),
   officialPortalName: serviceFields.officialPortalName.optional(),
   officialApplicationUrl: serviceFields.officialApplicationUrl.optional(),

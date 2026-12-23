@@ -1,6 +1,32 @@
 const chatService = require("../ai/assistant/chatService");
+const env = require("../config/env");
+const { isLlmConfigured } = require("../ai/rag/llmProvider");
+const quotaManager = require("../ai/cloudflare/quotaManager");
+const voiceService = require("../services/voiceService");
 const asyncHandler = require("../utils/asyncHandler");
 const { sendSuccess } = require("../utils/apiResponse");
+
+const getStatus = asyncHandler(async (_req, res) => {
+  const voiceStatus = voiceService.getVoiceProvidersStatus();
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: "AI provider status retrieved",
+    data: {
+      llm: {
+        provider: env.aiProvider,
+        model:
+          env.aiProvider === "cloudflare"
+            ? env.cloudflareLlmModel
+            : env.aiModel,
+        configured: isLlmConfigured(),
+        requiresOpenAiBilling: env.aiProvider === "openai",
+      },
+      stt: voiceStatus.stt,
+      tts: voiceStatus.tts,
+      quota: quotaManager.getQuotaStatus(),
+    },
+  });
+});
 
 const chat = asyncHandler(async (req, res) => {
   const result = await chatService.handleChat({
@@ -84,6 +110,7 @@ const submitFeedback = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  getStatus,
   chat,
   chatStream,
   listConversations,

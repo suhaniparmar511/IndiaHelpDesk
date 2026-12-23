@@ -5,6 +5,7 @@ function rawStringField(field) {
     en: (field && field.en) || "",
     hi: (field && field.hi) || "",
     gu: (field && field.gu) || "",
+    mr: (field && field.mr) || "",
   };
 }
 
@@ -13,6 +14,7 @@ function rawArrayField(field) {
     en: Array.isArray(field && field.en) ? field.en : [],
     hi: Array.isArray(field && field.hi) ? field.hi : [],
     gu: Array.isArray(field && field.gu) ? field.gu : [],
+    mr: Array.isArray(field && field.mr) ? field.mr : [],
   };
 }
 
@@ -29,6 +31,8 @@ function serializeCategory(doc, lang = "en", raw = false) {
     icon: obj.icon,
     image: obj.image,
     displayOrder: obj.displayOrder,
+    featured: Boolean(obj.featured),
+    isActive: obj.isActive !== false,
     subcategories: (obj.subcategories || []).map((sub) => ({
       slug: sub.slug,
       name: raw ? rawStringField(sub.name) : pickTranslation(sub.name, lang),
@@ -54,9 +58,14 @@ function serializeService(doc, lang = "en", raw = false) {
       ? serializeCategory(obj.category, lang, raw)
       : obj.category;
 
+  const hasTitleInLang = Boolean(
+    obj.title && typeof obj.title[lang] === "string" && obj.title[lang].trim()
+  );
+
   return {
     id: obj._id,
     title: raw ? rawStringField(obj.title) : pickTranslation(obj.title, lang),
+    translationMissing: lang !== "en" && !hasTitleInLang,
     slug: obj.slug,
     shortDescription: raw
       ? rawStringField(obj.shortDescription)
@@ -67,8 +76,12 @@ function serializeService(doc, lang = "en", raw = false) {
     category,
     subcategory: obj.subcategory || "",
     department: obj.department,
+    ministry: obj.ministry || "",
     governmentLevel: obj.governmentLevel || obj.serviceType || "central",
     state: obj.state,
+    unionTerritory: obj.unionTerritory || "",
+    district: obj.district || "",
+    applicableRegions: obj.applicableRegions || [],
     beneficiaryGroup: obj.beneficiaryGroup || "",
     serviceType: obj.serviceType,
     eligibility: raw
@@ -93,6 +106,11 @@ function serializeService(doc, lang = "en", raw = false) {
     trackingGuide: raw
       ? rawStringField(obj.trackingGuide)
       : pickTranslation(obj.trackingGuide, lang),
+    trackingUrl: obj.trackingUrl || "",
+    importantNotes: raw
+      ? rawArrayField(obj.importantNotes)
+      : pickTranslation(obj.importantNotes, lang),
+    icon: obj.icon || "",
     faqs: (obj.faqs || []).map((faq) => ({
       question: raw
         ? rawStringField(faq.question)
@@ -187,9 +205,14 @@ function serializeScheme(doc, lang = "en", raw = false) {
 function serializeGuide(doc, lang = "en", raw = false) {
   if (!doc) return null;
   const obj = doc.toObject ? doc.toObject() : doc;
+  const hasTitleInLang = Boolean(
+    obj.title && typeof obj.title[lang] === "string" && obj.title[lang].trim()
+  );
+
   return {
     id: obj._id,
     title: raw ? rawStringField(obj.title) : pickTranslation(obj.title, lang),
+    translationMissing: lang !== "en" && !hasTitleInLang,
     slug: obj.slug,
     service: obj.service,
     introduction: raw

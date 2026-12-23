@@ -27,6 +27,7 @@ export interface PublicCategoryDto {
   displayOrder?: number;
   serviceCount?: number;
   schemeCount?: number;
+  subcategories?: Array<{ slug: string; name: string }>;
 }
 
 export interface PublicServiceDto {
@@ -36,9 +37,14 @@ export interface PublicServiceDto {
   shortDescription: string;
   description: string;
   category: PublicCategoryDto | string;
+  subcategory?: string;
   department: string;
+  ministry?: string;
+  governmentLevel?: "central" | "state" | "ut" | "district" | "local";
   state: string;
-  serviceType: "central" | "state" | "both";
+  unionTerritory?: string;
+  district?: string;
+  serviceType: "central" | "state" | "ut" | "district" | "local" | "both";
   eligibility: string;
   whoCanApply?: string[];
   requiredDocuments: string[];
@@ -47,6 +53,8 @@ export interface PublicServiceDto {
   fees: string;
   processingTime: string;
   trackingGuide?: string;
+  trackingUrl?: string;
+  importantNotes?: string[];
   faqs?: Array<{ question: string; answer: string }>;
   officialPortalName?: string;
   officialApplicationUrl: string;
@@ -54,6 +62,18 @@ export interface PublicServiceDto {
   verificationStatus: string;
   lastVerifiedAt?: string;
   updatedAt?: string;
+  translationMissing?: boolean;
+}
+
+export interface GeographyRegionDto {
+  name: string;
+  slug: string;
+  type: "state" | "ut";
+  code: string;
+  capital: string;
+  officialPortalName: string;
+  officialPortalUrl: string;
+  districts: Array<{ name: string; slug: string }>;
 }
 
 export interface PublicSchemeDto {
@@ -79,6 +99,16 @@ export interface PublicSchemeDto {
   verificationStatus: string;
   lastVerifiedAt?: string;
   updatedAt?: string;
+  translationMissing?: boolean;
+}
+
+export interface SearchSuggestionItem {
+  id: string;
+  title: string;
+  description: string;
+  type: "service" | "scheme" | "category";
+  category: string;
+  url: string;
 }
 
 interface ApiEnvelope<T> {
@@ -94,15 +124,16 @@ interface ApiEnvelope<T> {
 }
 
 export function mapCategoryDto(dto: PublicCategoryDto): ServiceCategory {
+  const count = typeof dto.serviceCount === "number" ? dto.serviceCount : 0;
   return {
     slug: dto.slug,
     name: dto.name,
     description: dto.description || "",
     iconName: dto.icon || "Folder",
+    serviceCount: count,
     serviceCountLabel:
-      typeof dto.serviceCount === "number"
-        ? `${dto.serviceCount} services`
-        : "Government services",
+      count === 1 ? "1 service" : `${count} services`,
+    subcategories: dto.subcategories || [],
   };
 }
 
@@ -137,35 +168,38 @@ export function mapServiceDto(dto: PublicServiceDto): ServiceItem {
     overview: dto.description || dto.shortDescription || "",
     categorySlug: cat?.slug || "general",
     categoryName: cat?.name || "General",
-    level: dto.serviceType === "state" ? "state" : "central",
+    subcategory: dto.subcategory || "",
+    level: dto.governmentLevel || (dto.serviceType === "state" ? "state" : "central"),
+    governmentLevel: dto.governmentLevel || (dto.serviceType === "state" ? "state" : "central"),
     state: dto.state || "All India",
+    unionTerritory: dto.unionTerritory || "",
+    district: dto.district || "",
     department: dto.department || "",
+    ministry: dto.ministry || "",
     languages: ["en", "hi", "gu"],
-    whoCanApply:
-      dto.whoCanApply && dto.whoCanApply.length > 0
-        ? dto.whoCanApply
-        : eligibilityList,
+    whoCanApply: dto.whoCanApply || [],
     eligibilityConditions: eligibilityList,
     requiredDocuments: dto.requiredDocuments || [],
     optionalDocuments: dto.optionalDocuments || [],
-    applicationFees: dto.fees || "Refer to official portal",
-    processingTime: dto.processingTime || "Refer to official portal",
+    applicationFees: dto.fees || "",
+    processingTime: dto.processingTime || "",
     steps,
-    trackingGuide:
-      dto.trackingGuide ||
-      "Track application status on the official government portal using your acknowledgement/reference number.",
+    trackingGuide: dto.trackingGuide || "",
+    trackingUrl: dto.trackingUrl || "",
+    importantNotes: dto.importantNotes || [],
     faqs: (dto.faqs || []).map((faq, idx) => ({
       id: `${dto.slug}-faq-${idx + 1}`,
       question: faq.question,
       answer: faq.answer,
     })),
     officialUrl: dto.officialApplicationUrl || dto.officialWebsite || "",
-    officialPortalName: dto.officialPortalName || dto.department || "Official Portal",
+    officialPortalName: dto.officialPortalName || dto.department || "",
     lastVerifiedDate: (dto.lastVerifiedAt || dto.updatedAt || "").slice(0, 10),
     verificationStatus:
       dto.verificationStatus === "verified"
         ? "Verified Reference"
         : "Pending Review",
+    translationMissing: Boolean(dto.translationMissing),
   };
 }
 
@@ -235,7 +269,11 @@ export const publicContentService = {
     limit?: number;
     q?: string;
     category?: string;
+    subcategory?: string;
     state?: string;
+    district?: string;
+    governmentLevel?: string;
+    includeCentral?: string;
     sort?: string;
   }) {
     const res = await publicClient.get<ApiEnvelope<PublicServiceDto[]>>(
@@ -329,5 +367,25 @@ export const publicContentService = {
       schemes: (res.data.data?.schemes || []).map(mapSchemeDto),
       categories: (res.data.data?.categories || []).map(mapCategoryDto),
     };
+  },
+
+  async getSearchSuggestions(params: {
+    q?: string;
+    lang?: LanguageCode;
+    limit?: number;
+  }): Promise<SearchSuggestionItem[]> {
+    const res = await publicClient.get<ApiEnvelope<SearchSuggestionItem[]>>(
+      "/search/suggestions",
+      { params }
+    );
+    return res.data.data || [];
+  },
+
+  async listGeography(type?: "state" | "ut"): Promise<GeographyRegionDto[]> {
+    const res = await publicClient.get<ApiEnvelope<GeographyRegionDto[]>>(
+      "/geography",
+      { params: type ? { type } : undefined }
+    );
+    return res.data.data || [];
   },
 };

@@ -14,17 +14,23 @@ async function listCategories({ lang = "en", status, user, raw = false }) {
     filter.status = status;
   } else if (!isAdmin) {
     filter.status = "published";
+    filter.isActive = { $ne: false };
   }
 
   const docs = await Category.find(filter).sort({ displayOrder: 1, createdAt: 1 });
 
-  if (!isAdmin) {
-    return docs.map((doc) => serializeCategory(doc, lang, canRaw));
-  }
+  const serviceMatch = isAdmin ? {} : { status: "published" };
+  const schemeMatch = isAdmin ? {} : { status: "published" };
 
   const [serviceCounts, schemeCounts] = await Promise.all([
-    Service.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
-    Scheme.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
+    Service.aggregate([
+      { $match: serviceMatch },
+      { $group: { _id: "$category", count: { $sum: 1 } } },
+    ]),
+    Scheme.aggregate([
+      { $match: schemeMatch },
+      { $group: { _id: "$category", count: { $sum: 1 } } },
+    ]),
   ]);
 
   const serviceCountMap = new Map(
@@ -47,13 +53,18 @@ async function getCategoryBySlug({ slug, lang = "en", user }) {
   const filter = { slug };
   if (!isAdmin) {
     filter.status = "published";
+    filter.isActive = { $ne: false };
   }
 
   const doc = await Category.findOne(filter);
   if (!doc) {
     throw new AppError("Category not found", 404);
   }
-  return serializeCategory(doc, lang);
+  const obj = doc.toObject();
+  const countFilter = { category: doc._id };
+  if (!isAdmin) countFilter.status = "published";
+  obj.serviceCount = await Service.countDocuments(countFilter);
+  return serializeCategory(obj, lang);
 }
 
 async function createCategory(data, adminUser) {

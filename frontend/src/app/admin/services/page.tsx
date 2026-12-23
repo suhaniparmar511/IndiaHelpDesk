@@ -10,7 +10,10 @@ import {
   ChevronLeft,
   ChevronRight,
   AlertCircle,
+  Upload,
+  X,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
@@ -27,7 +30,11 @@ import {
   useAdminServices,
   useServiceMutations,
 } from "@/hooks/useAdminCms";
-import type { ContentStatus, ServiceRecord } from "@/services/adminCmsService";
+import {
+  adminCmsService,
+  type ContentStatus,
+  type ServiceRecord,
+} from "@/services/adminCmsService";
 
 export default function AdminServicesPage() {
   const { showToast } = useToast();
@@ -38,6 +45,13 @@ export default function AdminServicesPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [verificationFilter, setVerificationFilter] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<ServiceRecord | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkJson, setBulkJson] = useState("");
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkResult, setBulkResult] = useState<Awaited<
+    ReturnType<typeof adminCmsService.bulkImportServices>
+  > | null>(null);
+  const queryClient = useQueryClient();
 
   const categoriesQuery = useAdminCategories();
   const servicesQuery = useAdminServices({
@@ -108,12 +122,26 @@ export default function AdminServicesPage() {
             Search, filter, publish, archive, edit, or delete government service guides.
           </p>
         </div>
-        <Link href="/admin/services/new">
-          <Button size="sm">
-            <Plus className="h-4 w-4" />
-            Add New Service
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setBulkResult(null);
+              setBulkOpen(true);
+            }}
+          >
+            <Upload className="h-4 w-4" />
+            Bulk Import
           </Button>
-        </Link>
+          <Link href="/admin/services/new">
+            <Button size="sm">
+              <Plus className="h-4 w-4" />
+              Add New Service
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
@@ -382,6 +410,124 @@ export default function AdminServicesPage() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
       />
+
+      {bulkOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#292329]/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-2xl rounded-2xl border border-[#EADFE3] bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#EADFE3] pb-3">
+              <div>
+                <h2 className="font-heading text-lg font-bold text-[#292329]">
+                  Bulk Import Services (JSON)
+                </h2>
+                <p className="text-xs text-[#766B71]">
+                  Validates slugs, categories, and URLs. Imported records are always saved as Draft &amp; Unverified.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBulkOpen(false)}
+                aria-label="Close bulk import modal"
+                className="rounded-lg p-1.5 text-[#766B71] hover:bg-[#F8F5F6] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <textarea
+                rows={8}
+                value={bulkJson}
+                onChange={(e) => setBulkJson(e.target.value)}
+                placeholder={`[\n  {\n    "title": { "en": "Example Service" },\n    "slug": "example-service",\n    "categorySlug": "aadhaar-identity",\n    "governmentLevel": "central",\n    "state": "All India",\n    "officialApplicationUrl": "https://myaadhaar.uidai.gov.in/"\n  }\n]`}
+                className="w-full rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-3 font-mono text-xs text-[#292329] focus:border-[#643143] focus:bg-white focus:outline-none"
+              />
+
+              {bulkResult && (
+                <div className="rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-3 text-xs">
+                  <p className="font-semibold text-[#292329]">
+                    {bulkResult.dryRun ? "Validation Preview" : "Import Complete"}: Total{" "}
+                    {bulkResult.totalRows} |{" "}
+                    {bulkResult.dryRun
+                      ? `Valid ${bulkResult.validCount ?? 0}`
+                      : `Created ${bulkResult.createdCount ?? 0}`}{" "}
+                    | Errors {bulkResult.errorCount}
+                  </p>
+                  {bulkResult.errors.length > 0 && (
+                    <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto text-red-700">
+                      {bulkResult.errors.map((err, idx) => (
+                        <li key={idx}>
+                          Row {err.row} ({err.slug || "no-slug"}): {err.error}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={bulkLoading || !bulkJson.trim()}
+                  onClick={async () => {
+                    try {
+                      const parsed = JSON.parse(bulkJson);
+                      const itemsArr = Array.isArray(parsed) ? parsed : parsed.items;
+                      setBulkLoading(true);
+                      const res = await adminCmsService.bulkImportServices({
+                        items: itemsArr,
+                        dryRun: true,
+                      });
+                      setBulkResult(res);
+                    } catch (err) {
+                      showToast(
+                        getApiErrorMessage(err, "Invalid JSON payload"),
+                        "error"
+                      );
+                    } finally {
+                      setBulkLoading(false);
+                    }
+                  }}
+                >
+                  Validate Preview
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={bulkLoading || !bulkJson.trim()}
+                  onClick={async () => {
+                    try {
+                      const parsed = JSON.parse(bulkJson);
+                      const itemsArr = Array.isArray(parsed) ? parsed : parsed.items;
+                      setBulkLoading(true);
+                      const res = await adminCmsService.bulkImportServices({
+                        items: itemsArr,
+                        dryRun: false,
+                      });
+                      setBulkResult(res);
+                      await queryClient.invalidateQueries({ queryKey: ["admin"] });
+                      showToast(
+                        `Imported ${res.createdCount ?? 0} draft service(s).`,
+                        "success"
+                      );
+                    } catch (err) {
+                      showToast(
+                        getApiErrorMessage(err, "Bulk import failed"),
+                        "error"
+                      );
+                    } finally {
+                      setBulkLoading(false);
+                    }
+                  }}
+                >
+                  Import as Drafts
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,9 @@ export interface PublicUser {
   name: string;
   email: string;
   role: "user";
+  authProvider?: "local" | "google";
+  avatar?: string;
+  emailVerified?: boolean;
   preferredLanguage: LanguageCode;
   status: "active" | "suspended";
   lastLoginAt?: string;

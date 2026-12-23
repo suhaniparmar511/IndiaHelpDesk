@@ -30,6 +30,9 @@ function sanitizeUser(user) {
     name: user.name,
     email: user.email,
     role: "user",
+    authProvider: user.authProvider || "local",
+    avatar: user.avatar || "",
+    emailVerified: Boolean(user.emailVerified),
     preferredLanguage: user.preferredLanguage,
     status: user.status,
     lastLoginAt: user.lastLoginAt,
@@ -94,6 +97,13 @@ async function verifyCredentials(Model, { email, password }, accountLabel) {
 
   if (account.status !== "active") {
     throw new AppError("User account is suspended", 403);
+  }
+
+  if (account.authProvider === "google" && !account.passwordHash) {
+    throw new AppError(
+      "This account uses Google Sign-In. Please continue with Google.",
+      401
+    );
   }
 
   if (!account.passwordHash || !account.passwordHash.startsWith("$2")) {

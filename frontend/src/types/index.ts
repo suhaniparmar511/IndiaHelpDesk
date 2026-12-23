@@ -1,6 +1,7 @@
-export type LanguageCode = "en" | "hi" | "gu";
+import type { LanguageCode } from "@/constants/languages";
+export type { LanguageCode };
 
-export type ServiceLevel = "central" | "state";
+export type ServiceLevel = "central" | "state" | "ut" | "district" | "local";
 
 export interface ServiceStep {
   stepNumber: number;
@@ -20,7 +21,9 @@ export interface ServiceCategory {
   name: string;
   description: string;
   iconName: string;
+  serviceCount?: number;
   serviceCountLabel: string;
+  subcategories?: Array<{ slug: string; name: string }>;
 }
 
 export interface ServiceItem {
@@ -31,8 +34,13 @@ export interface ServiceItem {
   categorySlug: string;
   categoryName: string;
   level: ServiceLevel;
+  governmentLevel?: ServiceLevel;
   state: string;
+  unionTerritory?: string;
+  district?: string;
+  subcategory?: string;
   department: string;
+  ministry?: string;
   languages: LanguageCode[];
   whoCanApply: string[];
   eligibilityConditions: string[];
@@ -42,12 +50,15 @@ export interface ServiceItem {
   processingTime: string;
   steps: ServiceStep[];
   trackingGuide: string;
+  trackingUrl?: string;
+  importantNotes?: string[];
   faqs: FAQItem[];
   officialUrl: string;
   officialPortalName: string;
   verificationStatus: "Verified Reference" | "Pending Review";
   lastVerifiedDate: string;
   isPopular?: boolean;
+  translationMissing?: boolean;
 }
 
 export type SchemeAudience =

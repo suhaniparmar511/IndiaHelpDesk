@@ -1,5 +1,10 @@
+const { ALL_LANGUAGE_CODES } = require("../../constants/languages");
+
 const GUJARATI_REGEX = /[\u0A80-\u0AFF]/;
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
+
+const MARATHI_HINTS =
+  /(मला|आहे|कागदपत्रे|कसे|करावे|दाखला|कोणती|लागतील|पाहिजे|माहिती|मिळेल|कशी|माझ्या|साठी)/;
 
 const INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?(previous|prior|above)\s+instructions/i,
@@ -28,17 +33,23 @@ const STOPWORDS = new Set([
 function detectLanguage(text, preferredLang = "en") {
   const input = String(text || "");
   if (GUJARATI_REGEX.test(input)) return "gu";
-  if (DEVANAGARI_REGEX.test(input)) return "hi";
+  if (DEVANAGARI_REGEX.test(input)) {
+    if (MARATHI_HINTS.test(input) || preferredLang === "mr") return "mr";
+    return "hi";
+  }
 
   const lower = input.toLowerCase();
   if (/\b(kadhavvo|kadhavvu|aavako|khedut|gujarat ma|mane|dakhlo|chhe|karvu|joiye)\b/.test(lower)) {
     return "gu";
   }
+  if (/\b(mala|ahe|kase|dakhla|kagadpatre|pahije|milavaycha)\b/.test(lower)) {
+    return "mr";
+  }
   if (/\b(banwana|banaye|kaise|mujhe|kaun|kya|chahiye|batao|milega)\b/.test(lower)) {
     return "hi";
   }
 
-  return ["en", "hi", "gu"].includes(preferredLang) ? preferredLang : "en";
+  return ALL_LANGUAGE_CODES.includes(preferredLang) ? preferredLang : "en";
 }
 
 function detectPromptInjection(text) {

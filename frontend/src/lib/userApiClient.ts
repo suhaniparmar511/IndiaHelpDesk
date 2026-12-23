@@ -5,6 +5,43 @@ const apiBaseUrl =
 
 export const USER_TOKEN_KEY = "ihd_user_token";
 
+export function getStoredUserToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return (
+      window.localStorage.getItem(USER_TOKEN_KEY) ||
+      window.sessionStorage.getItem(USER_TOKEN_KEY)
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredUserToken(token: string, rememberMe = true): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(USER_TOKEN_KEY);
+    window.sessionStorage.removeItem(USER_TOKEN_KEY);
+    if (rememberMe) {
+      window.localStorage.setItem(USER_TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.setItem(USER_TOKEN_KEY, token);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearStoredUserToken(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(USER_TOKEN_KEY);
+    window.sessionStorage.removeItem(USER_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const userApiClient = axios.create({
   baseURL: apiBaseUrl,
   timeout: 15000,
@@ -14,15 +51,12 @@ export const userApiClient = axios.create({
 });
 
 userApiClient.interceptors.request.use((config) => {
-  if (typeof window !== "undefined") {
-    try {
-      const token = window.localStorage.getItem(USER_TOKEN_KEY);
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    } catch {
-      // ignore storage errors
-    }
+  const token = getStoredUserToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
   }
   return config;
 });
@@ -36,11 +70,7 @@ userApiClient.interceptors.response.use(
       (error?.config?.url?.includes("/auth/user/me") ||
         error?.config?.url?.includes("/users/profile"))
     ) {
-      try {
-        window.localStorage.removeItem(USER_TOKEN_KEY);
-      } catch {
-        // ignore storage errors
-      }
+      clearStoredUserToken();
     }
     return Promise.reject(error);
   }

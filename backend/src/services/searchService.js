@@ -3,6 +3,7 @@ const Scheme = require("../models/Scheme");
 const Category = require("../models/Category");
 const ServiceGuide = require("../models/ServiceGuide");
 const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
+const { pickTranslation } = require("../utils/language");
 const {
   serializeCategory,
   serializeGuide,
@@ -186,6 +187,277 @@ async function unifiedSearch({ query, lang = "en" }) {
   };
 }
 
+function truncateDescription(text, maxLen = 140) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen - 1).trimEnd()}…`;
+}
+
+function scoreSuggestion({
+  titleObj,
+  descObj,
+  keywords = [],
+  aliases = [],
+  tags = [],
+  featured = false,
+  typeWeight = 0,
+  lang,
+  containsRegex,
+  prefixRegex,
+}) {
+  let score = typeWeight + (featured ? 10 : 0);
+  const primaryTitle = pickTranslation(titleObj, lang) || "";
+  const enTitle = (titleObj && titleObj.en) || "";
+  const hiTitle = (titleObj && titleObj.hi) || "";
+  const guTitle = (titleObj && titleObj.gu) || "";
+
+  if (prefixRegex.test(primaryTitle) || prefixRegex.test(enTitle)) {
+    score += 100;
+  } else if (
+    containsRegex.test(primaryTitle) ||
+    containsRegex.test(enTitle) ||
+    containsRegex.test(hiTitle) ||
+    containsRegex.test(guTitle)
+  ) {
+    score += 60;
+  }
+
+  const termPool = [...(keywords || []), ...(aliases || []), ...(tags || [])];
+  if (termPool.some((term) => prefixRegex.test(term))) {
+    score += 50;
+  } else if (termPool.some((term) => containsRegex.test(term))) {
+    score += 35;
+  }
+
+  const primaryDesc = pickTranslation(descObj, lang) || "";
+  if (containsRegex.test(primaryDesc)) {
+    score += 20;
+  }
+
+  return score;
+}
+
+function mapServiceSuggestion(doc, lang) {
+  const title = pickTranslation(doc.title, lang);
+  const desc =
+    pickTranslation(doc.shortDescription, lang) ||
+    pickTranslation(doc.description, lang);
+  const categoryName =
+    doc.category && typeof doc.category === "object" && doc.category.name
+      ? pickTranslation(doc.category.name, lang)
+      : "";
+
+  return {
+    id: String(doc._id),
+    title,
+    description: truncateDescription(desc),
+    type: "service",
+    category: categoryName || "Service",
+    url: `/services/${doc.slug}`,
+  };
+}
+
+function mapSchemeSuggestion(doc, lang) {
+  const title = pickTranslation(doc.name, lang);
+  const desc =
+    pickTranslation(doc.shortDescription, lang) ||
+    pickTranslation(doc.description, lang);
+  const categoryName =
+    doc.category && typeof doc.category === "object" && doc.category.name
+      ? pickTranslation(doc.category.name, lang)
+      : "";
+
+  return {
+    id: String(doc._id),
+    title,
+    description: truncateDescription(desc),
+    type: "scheme",
+    category: categoryName || "Scheme",
+    url: `/schemes/${doc.slug}`,
+  };
+}
+
+function mapCategorySuggestion(doc, lang) {
+  const title = pickTranslation(doc.name, lang);
+  const desc = pickTranslation(doc.description, lang);
+
+  return {
+    id: String(doc._id),
+    title,
+    description: truncateDescription(desc),
+    type: "category",
+    category: title,
+    url: `/categories/${doc.slug}`,
+  };
+}
+
+async function getSearchSuggestions({ query, lang = "en" }) {
+  const rawQ = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
+  const requestedLimit = Number.parseInt(query.limit, 10);
+  const limit = Number.isFinite(requestedLimit)
+    ? Math.min(Math.max(requestedLimit, 1), 8)
+    : 8;
+
+  // Empty query returns popular/featured published records from MongoDB
+  if (!rawQ) {
+    const [services, schemes, categories] = await Promise.all([
+      Service.find({ status: "published" })
+        .select("title shortDescription description slug category featured")
+        .populate("category", "name slug")
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(4)
+        .lean(),
+      Scheme.find({ status: "published" })
+        .select("name shortDescription description slug category featured")
+        .populate("category", "name slug")
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(2)
+        .lean(),
+      Category.find({ status: "published" })
+        .select("name description slug displayOrder")
+        .sort({ displayOrder: 1, createdAt: -1 })
+        .limit(2)
+        .lean(),
+    ]);
+
+    return [
+      ...services.map((s) => mapServiceSuggestion(s, lang)),
+      ...schemes.map((s) => mapSchemeSuggestion(s, lang)),
+      ...categories.map((c) => mapCategorySuggestion(c, lang)),
+    ].slice(0, limit);
+  }
+
+  // Minimum query length of 2 characters for dynamic suggestions
+  if (rawQ.length < 2) {
+    return [];
+  }
+
+  const escaped = escapeRegex(rawQ);
+  const containsRegex = new RegExp(escaped, "i");
+  const prefixRegex = new RegExp(`^${escaped}`, "i");
+
+  const serviceFilter = {
+    status: "published",
+    $or: [
+      { "title.en": containsRegex },
+      { "title.hi": containsRegex },
+      { "title.gu": containsRegex },
+      { "shortDescription.en": containsRegex },
+      { "shortDescription.hi": containsRegex },
+      { "shortDescription.gu": containsRegex },
+      { "description.en": containsRegex },
+      { "description.hi": containsRegex },
+      { "description.gu": containsRegex },
+      { keywords: containsRegex },
+      { aliases: containsRegex },
+      { tags: containsRegex },
+    ],
+  };
+
+  const schemeFilter = {
+    status: "published",
+    $or: [
+      { "name.en": containsRegex },
+      { "name.hi": containsRegex },
+      { "name.gu": containsRegex },
+      { "shortDescription.en": containsRegex },
+      { "shortDescription.hi": containsRegex },
+      { "shortDescription.gu": containsRegex },
+      { "description.en": containsRegex },
+      { "description.hi": containsRegex },
+      { "description.gu": containsRegex },
+      { keywords: containsRegex },
+      { aliases: containsRegex },
+      { tags: containsRegex },
+    ],
+  };
+
+  const categoryFilter = {
+    status: "published",
+    $or: [
+      { "name.en": containsRegex },
+      { "name.hi": containsRegex },
+      { "name.gu": containsRegex },
+      { "description.en": containsRegex },
+      { "description.hi": containsRegex },
+      { "description.gu": containsRegex },
+    ],
+  };
+
+  const [services, schemes, categories] = await Promise.all([
+    Service.find(serviceFilter)
+      .select(
+        "title shortDescription description slug category keywords aliases tags featured"
+      )
+      .populate("category", "name slug")
+      .limit(12)
+      .lean(),
+    Scheme.find(schemeFilter)
+      .select(
+        "name shortDescription description slug category keywords aliases tags featured"
+      )
+      .populate("category", "name slug")
+      .limit(10)
+      .lean(),
+    Category.find(categoryFilter)
+      .select("name description slug displayOrder")
+      .limit(6)
+      .lean(),
+  ]);
+
+  const ranked = [
+    ...services.map((doc) => ({
+      item: mapServiceSuggestion(doc, lang),
+      score: scoreSuggestion({
+        titleObj: doc.title,
+        descObj: doc.shortDescription || doc.description,
+        keywords: doc.keywords,
+        aliases: doc.aliases,
+        tags: doc.tags,
+        featured: doc.featured,
+        typeWeight: 5,
+        lang,
+        containsRegex,
+        prefixRegex,
+      }),
+    })),
+    ...schemes.map((doc) => ({
+      item: mapSchemeSuggestion(doc, lang),
+      score: scoreSuggestion({
+        titleObj: doc.name,
+        descObj: doc.shortDescription || doc.description,
+        keywords: doc.keywords,
+        aliases: doc.aliases,
+        tags: doc.tags,
+        featured: doc.featured,
+        typeWeight: 4,
+        lang,
+        containsRegex,
+        prefixRegex,
+      }),
+    })),
+    ...categories.map((doc) => ({
+      item: mapCategorySuggestion(doc, lang),
+      score: scoreSuggestion({
+        titleObj: doc.name,
+        descObj: doc.description,
+        typeWeight: 2,
+        lang,
+        containsRegex,
+        prefixRegex,
+      }),
+    })),
+  ];
+
+  ranked.sort(
+    (a, b) =>
+      b.score - a.score || a.item.title.localeCompare(b.item.title)
+  );
+
+  return ranked.slice(0, limit).map((entry) => entry.item);
+}
+
 module.exports = {
   unifiedSearch,
+  getSearchSuggestions,
 };

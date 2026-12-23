@@ -1,4 +1,7 @@
-const SUPPORTED_LANGUAGES = ["en", "hi", "gu"];
+const { ALL_LANGUAGE_CODES } = require("./languages");
+
+const SUPPORTED_LANGUAGES = ["en", "hi", "gu", "mr"];
+const AI_SUPPORTED_LANGUAGES = ALL_LANGUAGE_CODES;
 const DEFAULT_LANGUAGE = "en";
 
 const USER_ROLES = ["user", "admin"];
@@ -14,7 +17,7 @@ const VERIFICATION_STATUSES = [
   "needs_review",
 ];
 
-const SERVICE_TYPES = ["central", "state", "both"];
+const SERVICE_TYPES = ["central", "state", "ut", "district", "local", "both"];
 const SCHEME_TYPES = ["central", "state", "joint", "both"];
 const SOURCE_TYPES = [
   "central_portal",
@@ -27,12 +30,13 @@ const SOURCE_TYPES = [
   "applicationPortal",
   "informationPortal",
 ];
-const GOVERNMENT_LEVELS = ["central", "state", "local"];
+const GOVERNMENT_LEVELS = ["central", "state", "ut", "district", "local"];
 const BOOKMARK_ITEM_TYPES = ["service", "scheme"];
 const FEEDBACK_STATUSES = ["open", "reviewed", "resolved"];
 
 module.exports = {
   SUPPORTED_LANGUAGES,
+  AI_SUPPORTED_LANGUAGES,
   DEFAULT_LANGUAGE,
   USER_ROLES,
   ADMIN_ROLES,

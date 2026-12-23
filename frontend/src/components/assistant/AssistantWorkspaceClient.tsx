@@ -11,26 +11,31 @@ import {
   ExternalLink,
   Flag,
   MessageSquarePlus,
+  Mic,
+  MicOff,
   RotateCcw,
   Send,
   Sparkles,
+  Square,
   ThumbsDown,
   ThumbsUp,
   Trash2,
+  Volume2,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Button } from "@/components/common/Button";
 import { Badge } from "@/components/common/Badge";
 import { Card } from "@/components/common/Card";
 import { IllustrationSlot } from "@/components/common/IllustrationSlot";
-import { LANGUAGE_OPTIONS, useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useUserAuth } from "@/contexts/UserAuthContext";
 import { useToast } from "@/contexts/ToastContext";
+import { useVoiceAssistant } from "@/hooks/useVoiceAssistant";
 import {
   aiAssistantService,
   type AiMessageDto,
 } from "@/services/aiAssistantService";
-import type { LanguageCode } from "@/types";
 
 const DEFAULT_SUGGESTIONS = [
   "Find government schemes for students.",
@@ -45,9 +50,11 @@ export function AssistantWorkspaceClient() {
   const searchParams = useSearchParams();
   const initialQ = searchParams.get("q") || "";
   const queryClient = useQueryClient();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, languageMeta, t } = useLanguage();
   const { isAuthenticated } = useUserAuth();
   const { showToast } = useToast();
+  const voice = useVoiceAssistant(language);
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
 
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AiMessageDto[]>([]);
@@ -245,24 +252,10 @@ export function AssistantWorkspaceClient() {
             )}
 
             <div className="mt-5 border-t border-[#EADFE3] pt-4">
-              <label
-                htmlFor="assistant-lang"
-                className="text-[11px] font-semibold uppercase tracking-wider text-[#766B71]"
-              >
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#766B71]">
                 {t("assistant.responseLanguage")}
-              </label>
-              <select
-                id="assistant-lang"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-                className="mt-2 h-9 w-full rounded-lg border border-[#EADFE3] bg-white px-2.5 text-xs text-[#292329]"
-              >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.nativeLabel}
-                  </option>
-                ))}
-              </select>
+              </p>
+              <LanguageSelector align="left" />
             </div>
           </Card>
         </aside>
@@ -298,7 +291,7 @@ export function AssistantWorkspaceClient() {
                 )}
                 <Badge variant="default">
                   <Sparkles className="h-3 w-3" />
-                  EN · हि · ગુ
+                  EN · हि · गु · म
                 </Badge>
               </div>
             </div>
@@ -441,6 +434,35 @@ export function AssistantWorkspaceClient() {
                                 <RotateCcw className="h-3 w-3" />
                                 Retry
                               </button>
+                              {voice.voiceState === "speaking" &&
+                              speakingMsgId === msg.id ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    voice.stopAudio();
+                                    setSpeakingMsgId(null);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded bg-[#643143]/10 px-2 py-0.5 font-medium text-[#643143] hover:bg-[#643143]/20 cursor-pointer"
+                                >
+                                  <Square className="h-3 w-3" />
+                                  {t("voice.stop")}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSpeakingMsgId(msg.id);
+                                    voice.speakText(
+                                      msg.content,
+                                      msg.language || language
+                                    );
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[#643143] hover:bg-white cursor-pointer"
+                                >
+                                  <Volume2 className="h-3 w-3" />
+                                  {t("voice.listen")}
+                                </button>
+                              )}
                             </div>
                             <div className="flex items-center gap-1">
                               <button
@@ -487,6 +509,15 @@ export function AssistantWorkspaceClient() {
               )}
             </div>
 
+            {voice.errorMessage && (
+              <div
+                role="alert"
+                className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+              >
+                {voice.errorMessage}
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -494,11 +525,46 @@ export function AssistantWorkspaceClient() {
               }}
               className="mt-4 flex items-center gap-2 border-t border-[#EADFE3] pt-4"
             >
+              <button
+                type="button"
+                onClick={() => {
+                  if (voice.voiceState === "listening") {
+                    voice.stopListening();
+                  } else {
+                    voice.startListening((finalText) => {
+                      setInput(finalText);
+                    });
+                  }
+                }}
+                aria-label={
+                  voice.voiceState === "listening"
+                    ? "Stop voice input"
+                    : `Speak in ${languageMeta.label}`
+                }
+                title={`Speak in ${languageMeta.nativeLabel}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                  voice.voiceState === "listening"
+                    ? "animate-pulse border-red-300 bg-red-600 text-white motion-reduce:animate-none"
+                    : "border-[#EADFE3] bg-[#F8F5F6] text-[#643143] hover:border-[#643143]"
+                }`}
+              >
+                {voice.voiceState === "listening" ? (
+                  <MicOff className="h-4 w-4" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
+              </button>
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask anything about government services and schemes..."
+                placeholder={
+                  voice.voiceState === "listening"
+                    ? t("voice.listening")
+                    : voice.voiceState === "processing"
+                    ? t("voice.transcribing")
+                    : `Ask anything in ${languageMeta.nativeLabel} (${languageMeta.label})...`
+                }
                 aria-label="Ask anything about government services and schemes..."
                 className="h-11 flex-1 rounded-xl border border-[#EADFE3] bg-white px-4 text-sm text-[#292329] placeholder:text-[#766B71]"
               />

@@ -8,7 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { USER_TOKEN_KEY } from "@/lib/userApiClient";
+import {
+  clearStoredUserToken,
+  getStoredUserToken,
+  setStoredUserToken,
+} from "@/lib/userApiClient";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   userAuthService,
@@ -20,13 +24,20 @@ interface UserAuthContextValue {
   user: PublicUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<PublicUser>;
-  register: (payload: {
-    name: string;
-    email: string;
-    password: string;
-    preferredLanguage: LanguageCode;
-  }) => Promise<PublicUser>;
+  login: (
+    email: string,
+    password: string,
+    rememberMe?: boolean
+  ) => Promise<PublicUser>;
+  register: (
+    payload: {
+      name: string;
+      email: string;
+      password: string;
+      preferredLanguage: LanguageCode;
+    },
+    rememberMe?: boolean
+  ) => Promise<PublicUser>;
   logout: () => Promise<void>;
   updateProfile: (payload: {
     name?: string;
@@ -44,11 +55,7 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const clearSession = useCallback(() => {
-    try {
-      window.localStorage.removeItem(USER_TOKEN_KEY);
-    } catch {
-      // ignore storage errors
-    }
+    clearStoredUserToken();
     setUser(null);
   }, []);
 
@@ -56,12 +63,7 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     async function verifyUserSession() {
-      let token: string | null = null;
-      try {
-        token = window.localStorage.getItem(USER_TOKEN_KEY);
-      } catch {
-        token = null;
-      }
+      const token = getStoredUserToken();
 
       if (!token) {
         if (active) {
@@ -97,16 +99,12 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
   }, [clearSession]);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, rememberMe = true) => {
       const { user: loggedInUser, token } = await userAuthService.login({
         email,
         password,
       });
-      try {
-        window.localStorage.setItem(USER_TOKEN_KEY, token);
-      } catch {
-        // ignore storage errors
-      }
+      setStoredUserToken(token, rememberMe);
       setUser(loggedInUser);
       if (loggedInUser.preferredLanguage) {
         setLanguage(loggedInUser.preferredLanguage);
@@ -117,18 +115,18 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (payload: {
-      name: string;
-      email: string;
-      password: string;
-      preferredLanguage: LanguageCode;
-    }) => {
-      const { user: createdUser, token } = await userAuthService.register(payload);
-      try {
-        window.localStorage.setItem(USER_TOKEN_KEY, token);
-      } catch {
-        // ignore storage errors
-      }
+    async (
+      payload: {
+        name: string;
+        email: string;
+        password: string;
+        preferredLanguage: LanguageCode;
+      },
+      rememberMe = true
+    ) => {
+      const { user: createdUser, token } =
+        await userAuthService.register(payload);
+      setStoredUserToken(token, rememberMe);
       setUser(createdUser);
       if (createdUser.preferredLanguage) {
         setLanguage(createdUser.preferredLanguage);

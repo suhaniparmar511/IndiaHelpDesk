@@ -1,6 +1,10 @@
+const { LANGUAGE_BY_CODE } = require("../../constants/languages");
+
 function buildSystemPrompt(language) {
-  const langName =
-    language === "gu" ? "Gujarati" : language === "hi" ? "Hindi" : "English";
+  const langMeta = LANGUAGE_BY_CODE.get(language);
+  const langName = langMeta
+    ? `${langMeta.name} (${langMeta.nativeName})`
+    : "English";
 
   return [
     "You are IndiaHelpDesk AI – Your Government Services Guide.",

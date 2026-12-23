@@ -34,6 +34,7 @@ const localizedTextSchema = z.object({
   en: z.string(),
   hi: z.string(),
   gu: z.string(),
+  mr: z.string(),
 });
 
 const schemeFormSchema = z
@@ -117,25 +118,47 @@ function mapInitialValues(record?: SchemeRecord): SchemeFormValues {
       : "";
 
   return {
-    name: record?.name ?? { en: "", hi: "", gu: "" },
+    name: { en: record?.name?.en ?? "", hi: record?.name?.hi ?? "", gu: record?.name?.gu ?? "", mr: record?.name?.mr ?? "" },
     slug: record?.slug ?? "",
-    shortDescription: record?.shortDescription ?? { en: "", hi: "", gu: "" },
-    description: record?.description ?? { en: "", hi: "", gu: "" },
+    shortDescription: {
+      en: record?.shortDescription?.en ?? "",
+      hi: record?.shortDescription?.hi ?? "",
+      gu: record?.shortDescription?.gu ?? "",
+      mr: record?.shortDescription?.mr ?? "",
+    },
+    description: {
+      en: record?.description?.en ?? "",
+      hi: record?.description?.hi ?? "",
+      gu: record?.description?.gu ?? "",
+      mr: record?.description?.mr ?? "",
+    },
     category: categoryId,
     department: record?.department ?? "",
     state: record?.state ?? "All India",
     schemeType: record?.schemeType ?? "central",
-    benefits: record?.benefits ?? { en: "", hi: "", gu: "" },
-    eligibility: record?.eligibility ?? { en: "", hi: "", gu: "" },
+    benefits: {
+      en: record?.benefits?.en ?? "",
+      hi: record?.benefits?.hi ?? "",
+      gu: record?.benefits?.gu ?? "",
+      mr: record?.benefits?.mr ?? "",
+    },
+    eligibility: {
+      en: record?.eligibility?.en ?? "",
+      hi: record?.eligibility?.hi ?? "",
+      gu: record?.eligibility?.gu ?? "",
+      mr: record?.eligibility?.mr ?? "",
+    },
     requiredDocumentsText: {
       en: arrayToLines(record?.requiredDocuments?.en),
       hi: arrayToLines(record?.requiredDocuments?.hi),
       gu: arrayToLines(record?.requiredDocuments?.gu),
+      mr: arrayToLines(record?.requiredDocuments?.mr),
     },
     applicationProcessText: {
       en: arrayToLines(record?.applicationProcess?.en),
       hi: arrayToLines(record?.applicationProcess?.hi),
       gu: arrayToLines(record?.applicationProcess?.gu),
+      mr: arrayToLines(record?.applicationProcess?.mr),
     },
     officialApplicationUrl: record?.officialApplicationUrl ?? "",
     officialWebsite: record?.officialWebsite ?? "",
@@ -193,6 +216,7 @@ export function SchemeForm({ mode, initialData }: SchemeFormProps) {
     en: Boolean(watchedName?.en?.trim() && watchedShort?.en?.trim()),
     hi: Boolean(watchedName?.hi?.trim() && watchedShort?.hi?.trim()),
     gu: Boolean(watchedName?.gu?.trim() && watchedShort?.gu?.trim()),
+    mr: Boolean(watchedName?.mr?.trim() && watchedShort?.mr?.trim()),
   };
 
   const onSubmit = async (values: SchemeFormValues) => {
@@ -211,11 +235,13 @@ export function SchemeForm({ mode, initialData }: SchemeFormProps) {
         en: linesToArray(values.requiredDocumentsText.en),
         hi: linesToArray(values.requiredDocumentsText.hi),
         gu: linesToArray(values.requiredDocumentsText.gu),
+        mr: linesToArray(values.requiredDocumentsText.mr),
       },
       applicationProcess: {
         en: linesToArray(values.applicationProcessText.en),
         hi: linesToArray(values.applicationProcessText.hi),
         gu: linesToArray(values.applicationProcessText.gu),
+        mr: linesToArray(values.applicationProcessText.mr),
       },
       officialApplicationUrl: values.officialApplicationUrl.trim(),
       officialWebsite: values.officialWebsite.trim(),

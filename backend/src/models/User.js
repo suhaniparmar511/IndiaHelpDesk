@@ -19,8 +19,30 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: true,
+      required: function () {
+        return this.authProvider === "local";
+      },
       select: false,
+    },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+    googleId: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
+    avatar: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    emailVerified: {
+      type: Boolean,
+      default: false,
     },
     preferredLanguage: {
       type: String,

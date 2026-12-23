@@ -39,7 +39,42 @@ async function listServices({ query, lang = "en", user, raw = false }) {
   }
 
   if (query.state) {
-    filter.state = new RegExp(`^${query.state.trim()}$`, "i");
+    const stateVal = query.state.trim();
+    const stateRegex = new RegExp(
+      `^${stateVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+      "i"
+    );
+    if (query.includeCentral === "true" && stateVal.toLowerCase() !== "all india") {
+      filter.$and = filter.$and || [];
+      filter.$and.push({
+        $or: [
+          { state: stateRegex },
+          { unionTerritory: stateRegex },
+          { governmentLevel: "central" },
+          { state: /^all india$/i },
+        ],
+      });
+    } else {
+      filter.$and = filter.$and || [];
+      filter.$and.push({
+        $or: [{ state: stateRegex }, { unionTerritory: stateRegex }],
+      });
+    }
+  }
+  if (query.district) {
+    filter.district = new RegExp(
+      query.district.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+  }
+  if (query.subcategory) {
+    filter.subcategory = new RegExp(
+      `^${query.subcategory.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+      "i"
+    );
+  }
+  if (query.governmentLevel) {
+    filter.governmentLevel = query.governmentLevel.trim().toLowerCase();
   }
   if (query.department) {
     filter.department = new RegExp(
@@ -312,6 +347,153 @@ async function deleteService(id, adminUser) {
   return { id: doc._id, slug: doc.slug };
 }
 
+async function bulkImportServices({ items = [], dryRun = false }, adminUser) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new AppError("Import payload must contain a non-empty items array", 400);
+  }
+  if (items.length > 200) {
+    throw new AppError("Bulk import is limited to 200 items per batch", 400);
+  }
+
+  const categories = await Category.find().select("_id slug").lean();
+  const catBySlug = new Map(categories.map((c) => [c.slug, c._id]));
+  const catById = new Map(categories.map((c) => [String(c._id), c._id]));
+
+  const existingSlugs = new Set(
+    (await Service.find().select("slug").lean()).map((s) => s.slug)
+  );
+  const seenSlugs = new Set();
+
+  const errors = [];
+  const validRecords = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    const row = items[i] || {};
+    const rowNum = i + 1;
+    const titleEn =
+      typeof row.title === "string"
+        ? row.title.trim()
+        : (row.title && row.title.en && String(row.title.en).trim()) || "";
+    const slug = String(row.slug || "")
+      .trim()
+      .toLowerCase();
+
+    if (!titleEn) {
+      errors.push({ row: rowNum, slug, error: "Missing required title.en" });
+      continue;
+    }
+    if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+      errors.push({
+        row: rowNum,
+        slug,
+        error: "Invalid or missing slug (use lowercase letters, numbers, hyphens)",
+      });
+      continue;
+    }
+    if (existingSlugs.has(slug) || seenSlugs.has(slug)) {
+      errors.push({ row: rowNum, slug, error: `Duplicate slug '${slug}'` });
+      continue;
+    }
+
+    const catInput = String(row.categorySlug || row.category || "").trim();
+    const resolvedCategoryId =
+      catBySlug.get(catInput.toLowerCase()) || catById.get(catInput);
+    if (!resolvedCategoryId) {
+      errors.push({
+        row: rowNum,
+        slug,
+        error: `Unknown category '${catInput}'`,
+      });
+      continue;
+    }
+
+    const appUrl = String(row.officialApplicationUrl || "").trim();
+    if (appUrl && !/^https?:\/\/.+/i.test(appUrl)) {
+      errors.push({
+        row: rowNum,
+        slug,
+        error: `Invalid officialApplicationUrl '${appUrl}'`,
+      });
+      continue;
+    }
+
+    seenSlugs.add(slug);
+    validRecords.push({
+      title:
+        typeof row.title === "object" && row.title !== null
+          ? row.title
+          : { en: titleEn },
+      slug,
+      shortDescription:
+        typeof row.shortDescription === "object" && row.shortDescription !== null
+          ? row.shortDescription
+          : { en: String(row.shortDescription || "").trim() },
+      description:
+        typeof row.description === "object" && row.description !== null
+          ? row.description
+          : { en: String(row.description || "").trim() },
+      category: resolvedCategoryId,
+      subcategory: String(row.subcategory || "").trim(),
+      department: String(row.department || "").trim(),
+      ministry: String(row.ministry || "").trim(),
+      governmentLevel: ["central", "state", "ut", "district", "local"].includes(
+        row.governmentLevel
+      )
+        ? row.governmentLevel
+        : "central",
+      state: String(row.state || "All India").trim(),
+      unionTerritory: String(row.unionTerritory || "").trim(),
+      district: String(row.district || "").trim(),
+      officialPortalName: String(row.officialPortalName || "").trim(),
+      officialApplicationUrl: appUrl,
+      officialWebsite: String(row.officialWebsite || appUrl).trim(),
+      keywords: Array.isArray(row.keywords) ? row.keywords : [],
+      // Never auto-publish unverified bulk-imported records
+      status: "draft",
+      verificationStatus: "unverified",
+      createdBy: adminUser._id,
+      updatedBy: adminUser._id,
+    });
+  }
+
+  if (dryRun) {
+    return {
+      dryRun: true,
+      totalRows: items.length,
+      validCount: validRecords.length,
+      errorCount: errors.length,
+      errors,
+      preview: validRecords.slice(0, 10).map((r) => ({
+        slug: r.slug,
+        title: r.title.en,
+        state: r.state,
+        governmentLevel: r.governmentLevel,
+        status: r.status,
+      })),
+    };
+  }
+
+  let createdCount = 0;
+  if (validRecords.length > 0) {
+    const inserted = await Service.insertMany(validRecords, { ordered: false });
+    createdCount = inserted.length;
+    await recordAdminLog({
+      adminId: adminUser._id,
+      action: "CREATE",
+      entityType: "Service",
+      description: `Bulk imported ${createdCount} draft service(s)`,
+    });
+  }
+
+  return {
+    dryRun: false,
+    totalRows: items.length,
+    createdCount,
+    errorCount: errors.length,
+    errors,
+  };
+}
+
 module.exports = {
   listServices,
   getServiceCategories,
@@ -324,4 +506,5 @@ module.exports = {
   updateServiceStatus,
   updateServiceVerification,
   deleteService,
+  bulkImportServices,
 };

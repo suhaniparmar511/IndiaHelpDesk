@@ -135,6 +135,23 @@ const remove = asyncHandler(async (req, res) => {
   });
 });
 
+const bulkImport = asyncHandler(async (req, res) => {
+  const result = await serviceService.bulkImportServices(
+    {
+      items: req.body.items,
+      dryRun: Boolean(req.body.dryRun),
+    },
+    req.user
+  );
+  return sendSuccess(res, {
+    statusCode: result.dryRun ? 200 : 201,
+    message: result.dryRun
+      ? "Bulk import validation preview generated"
+      : "Bulk import completed",
+    data: result,
+  });
+});
+
 module.exports = {
   list,
   getCategories,
@@ -147,4 +164,5 @@ module.exports = {
   updateStatus,
   updateVerification,
   remove,
+  bulkImport,
 };

@@ -50,14 +50,14 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
     return (
       <Card className="p-8 text-center">
         <h1 className="font-heading text-xl font-bold text-[#292329]">
-          Service not found
+          {t("serviceDetail.notFoundTitle")}
         </h1>
         <p className="mt-2 text-sm text-[#766B71]">
-          This service may have been unpublished or moved.
+          {t("serviceDetail.notFoundDesc")}
         </p>
         <div className="mt-5">
           <Link href="/services">
-            <Button size="sm">Browse All Services</Button>
+            <Button size="sm">{t("serviceDetail.browseAll")}</Button>
           </Link>
         </div>
       </Card>
@@ -134,6 +134,20 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
             </strong>{" "}
             {service.department}
           </span>
+          {service.ministry && (
+            <span>
+              <strong className="text-[#292329]">
+                {t("serviceDetail.ministryLabel")}
+              </strong>{" "}
+              {service.ministry}
+            </span>
+          )}
+          <span>
+            <strong className="text-[#292329]">
+              {t("serviceDetail.levelLabel")}
+            </strong>{" "}
+            {(service.governmentLevel || service.level).toUpperCase()}
+          </span>
           <span>
             <strong className="text-[#292329]">
               {t("serviceDetail.lastVerified")}
@@ -141,6 +155,15 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
             {service.lastVerifiedDate}
           </span>
         </div>
+
+        {service.translationMissing && (
+          <div
+            role="status"
+            className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
+          >
+            {t("serviceDetail.translationPendingNotice")}
+          </div>
+        )}
       </div>
 
       <DisclaimerBanner compact />
@@ -172,44 +195,68 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
         <div className="space-y-8 lg:col-span-6">
           <section id="overview" className="scroll-mt-24">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.overview")}
+              {t("serviceDetail.toc.overview")}
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#766B71] sm:text-base">
-              {service.overview}
-            </p>
+            {service.overview ? (
+              <p className="mt-2.5 text-sm leading-relaxed text-[#766B71] sm:text-base">
+                {service.overview}
+              </p>
+            ) : (
+              <p className="mt-2.5 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4 text-sm text-[#766B71]">
+                {t("serviceDetail.sectionUnavailable")}
+              </p>
+            )}
           </section>
 
           <section id="who-can-apply" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.whoCanApply")}
+              {t("serviceDetail.toc.whoCanApply")}
             </h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#766B71]">
-              {service.whoCanApply.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            {service.whoCanApply.length > 0 ? (
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#766B71]">
+                {service.whoCanApply.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2.5 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4 text-sm text-[#766B71]">
+                {t("serviceDetail.sectionUnavailable")}
+              </p>
+            )}
           </section>
 
           <section id="eligibility" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.eligibility")}
+              {t("serviceDetail.toc.eligibility")}
             </h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#766B71]">
-              {service.eligibilityConditions.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            {service.eligibilityConditions.length > 0 ? (
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#766B71]">
+                {service.eligibilityConditions.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2.5 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4 text-sm text-[#766B71]">
+                {t("serviceDetail.sectionUnavailable")}
+              </p>
+            )}
           </section>
 
           <section id="documents" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.requiredDocs")}
+              {t("serviceDetail.toc.documents")}
             </h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#292329]">
-              {service.requiredDocuments.map((doc) => (
-                <li key={doc}>{doc}</li>
-              ))}
-            </ul>
+            {service.requiredDocuments.length > 0 ? (
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#292329]">
+                {service.requiredDocuments.map((doc) => (
+                  <li key={doc}>{doc}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2.5 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4 text-sm text-[#766B71]">
+                {t("serviceDetail.sectionUnavailable")}
+              </p>
+            )}
             {service.optionalDocuments.length > 0 && (
               <div className="mt-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#766B71]">
@@ -226,7 +273,7 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
 
           <section id="fees-time" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.feesTime")}
+              {t("serviceDetail.toc.feesTime")}
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Card className="bg-[#F8F5F6] p-4">
@@ -234,7 +281,7 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
                   {t("serviceDetail.applicationFees")}
                 </p>
                 <p className="mt-1.5 text-sm font-medium text-[#292329]">
-                  {service.applicationFees}
+                  {service.applicationFees || t("serviceDetail.sectionUnavailable")}
                 </p>
               </Card>
               <Card className="bg-[#F8F5F6] p-4">
@@ -242,7 +289,7 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
                   {t("serviceDetail.processingTime")}
                 </p>
                 <p className="mt-1.5 text-sm font-medium text-[#292329]">
-                  {service.processingTime}
+                  {service.processingTime || t("serviceDetail.sectionUnavailable")}
                 </p>
               </Card>
             </div>
@@ -250,49 +297,61 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
 
           <section id="steps" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.steps")}
+              {t("serviceDetail.toc.steps")}
             </h2>
-            <ol className="mt-4 space-y-4">
-              {service.steps.map((step) => (
-                <li
-                  key={step.stepNumber}
-                  className="flex gap-4 rounded-xl border border-[#EADFE3] bg-white p-4"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#643143] text-xs font-bold text-white">
-                    {step.stepNumber}
-                  </span>
-                  <div>
-                    <h3 className="font-heading text-sm font-semibold text-[#292329]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#766B71]">
-                      {step.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            {service.steps.length > 0 ? (
+              <ol className="mt-4 space-y-4">
+                {service.steps.map((step) => (
+                  <li
+                    key={step.stepNumber}
+                    className="flex gap-4 rounded-xl border border-[#EADFE3] bg-white p-4"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#643143] text-xs font-bold text-white">
+                      {step.stepNumber}
+                    </span>
+                    <div>
+                      <h3 className="font-heading text-sm font-semibold text-[#292329]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#766B71]">
+                        {step.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-2.5 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4 text-sm text-[#766B71]">
+                {t("serviceDetail.sectionUnavailable")}
+              </p>
+            )}
           </section>
 
           <section id="tracking" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.tracking")}
+              {t("serviceDetail.toc.tracking")}
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-[#766B71]">
-              {service.trackingGuide}
+              {service.trackingGuide || t("serviceDetail.sectionUnavailable")}
             </p>
           </section>
 
           <section id="faqs" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="mb-4 font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.faqs")}
+              {t("serviceDetail.toc.faqs")}
             </h2>
-            <Accordion items={service.faqs} />
+            {service.faqs.length > 0 ? (
+              <Accordion items={service.faqs} />
+            ) : (
+              <p className="rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4 text-sm text-[#766B71]">
+                {t("serviceDetail.sectionUnavailable")}
+              </p>
+            )}
           </section>
 
           <section id="sources" className="scroll-mt-24 border-t border-[#EADFE3] pt-6">
             <h2 className="font-heading text-xl font-bold text-[#292329]">
-              {t("serviceDetail.officialSourceTitle")}
+              {t("serviceDetail.toc.sources")}
             </h2>
             <Card className="mt-4 bg-[#F8F5F6] p-5">
               <p className="text-sm font-semibold text-[#292329]">
@@ -410,11 +469,37 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
               className="mt-4 block"
             >
               <Button className="w-full" size="md">
-                {t("serviceDetail.goToPortal")}
+                {t("serviceDetail.applyOfficial")}
                 <ExternalLink className="h-4 w-4" />
               </Button>
             </a>
+            {service.trackingUrl && (
+              <a
+                href={service.trackingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2.5 block"
+              >
+                <Button variant="outline" className="w-full" size="sm">
+                  {t("serviceDetail.trackStatus")}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Button>
+              </a>
+            )}
           </Card>
+
+          {service.importantNotes && service.importantNotes.length > 0 && (
+            <Card className="p-5">
+              <h2 className="font-heading text-sm font-semibold text-[#292329]">
+                {t("serviceDetail.importantNotes")}
+              </h2>
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-xs text-[#766B71]">
+                {service.importantNotes.map((note, idx) => (
+                  <li key={idx}>{note}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           <Card className="p-5">
             <h2 className="font-heading text-sm font-semibold text-[#292329]">

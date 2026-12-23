@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { SUPPORTED_LANGUAGES } = require("../constants");
+const { AI_SUPPORTED_LANGUAGES } = require("../constants");
 
 const chatSourceCitationSchema = new mongoose.Schema(
   {
@@ -19,7 +19,7 @@ const chatMessageSchema = new mongoose.Schema(
     id: { type: String, required: true },
     role: { type: String, enum: ["user", "assistant"], required: true },
     content: { type: String, required: true },
-    language: { type: String, enum: SUPPORTED_LANGUAGES, default: "en" },
+    language: { type: String, enum: AI_SUPPORTED_LANGUAGES, default: "en" },
     sources: { type: [chatSourceCitationSchema], default: [] },
     relatedServiceSlugs: { type: [String], default: [] },
     relatedSchemeSlugs: { type: [String], default: [] },
@@ -37,7 +37,7 @@ const chatConversationSchema = new mongoose.Schema(
     },
     sessionId: { type: String, trim: true, default: "" },
     title: { type: String, trim: true, default: "New Conversation", maxlength: 160 },
-    language: { type: String, enum: SUPPORTED_LANGUAGES, default: "en" },
+    language: { type: String, enum: AI_SUPPORTED_LANGUAGES, default: "en" },
     messages: { type: [chatMessageSchema], default: [] },
   },
   {

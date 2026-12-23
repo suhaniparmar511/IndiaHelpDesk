@@ -16,6 +16,19 @@ const search = asyncHandler(async (req, res) => {
   });
 });
 
+const suggestions = asyncHandler(async (req, res) => {
+  const lang = resolveLanguage(req);
+  const data = await searchService.getSearchSuggestions({
+    query: req.query,
+    lang,
+  });
+  return sendSuccess(res, {
+    message: "Search suggestions retrieved successfully",
+    data,
+  });
+});
+
 module.exports = {
   search,
+  suggestions,
 };

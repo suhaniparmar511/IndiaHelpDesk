@@ -12,6 +12,7 @@ const feedbackRoutes = require("./feedbackRoutes");
 const bookmarkRoutes = require("./bookmarkRoutes");
 const userRoutes = require("./userRoutes");
 const aiRoutes = require("./aiRoutes");
+const geographyRoutes = require("./geographyRoutes");
 
 const router = express.Router();
 
@@ -28,5 +29,6 @@ router.use("/feedback", feedbackRoutes);
 router.use("/bookmarks", bookmarkRoutes);
 router.use("/users", userRoutes);
 router.use("/ai", aiRoutes);
+router.use("/geography", geographyRoutes);
 
 module.exports = router;

@@ -19,6 +19,7 @@ import { IllustrationSlot } from "@/components/common/IllustrationSlot";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   usePublicCategories,
+  usePublicGeography,
   usePublicServices,
 } from "@/hooks/usePublicContent";
 import type { LanguageCode } from "@/types";
@@ -27,23 +28,30 @@ const PAGE_SIZE = 6;
 
 function FilterControls({
   selectedCategory,
+  selectedGovLevel,
   selectedState,
   selectedLanguage,
   onSelectCategory,
+  onSelectGovLevel,
   onSelectState,
   onSelectLanguage,
   onReset,
 }: {
   selectedCategory: string;
+  selectedGovLevel: string;
   selectedState: string;
   selectedLanguage: LanguageCode | "all";
   onSelectCategory: (cat: string) => void;
+  onSelectGovLevel: (level: string) => void;
   onSelectState: (state: string) => void;
   onSelectLanguage: (lang: LanguageCode | "all") => void;
   onReset: () => void;
 }) {
   const { language, t } = useLanguage();
   const { data: localizedCategories = [] } = usePublicCategories(language);
+  const { data: regions = [] } = usePublicGeography();
+  const statesList = regions.filter((r) => r.type === "state");
+  const utsList = regions.filter((r) => r.type === "ut");
 
   return (
     <div className="space-y-6">
@@ -82,6 +90,28 @@ function FilterControls({
 
       <div>
         <label
+          htmlFor="gov-level-filter"
+          className="text-xs font-semibold uppercase tracking-wider text-[#766B71]"
+        >
+          Government Level
+        </label>
+        <select
+          id="gov-level-filter"
+          value={selectedGovLevel}
+          onChange={(e) => onSelectGovLevel(e.target.value)}
+          className="mt-2 h-10 w-full rounded-lg border border-[#EADFE3] bg-white px-3 text-sm text-[#292329]"
+        >
+          <option value="all">All Government Levels</option>
+          <option value="central">Central Government</option>
+          <option value="state">State Government</option>
+          <option value="ut">Union Territory</option>
+          <option value="district">District Administration</option>
+          <option value="local">Local / Municipal Body</option>
+        </select>
+      </div>
+
+      <div>
+        <label
           htmlFor="state-filter"
           className="text-xs font-semibold uppercase tracking-wider text-[#766B71]"
         >
@@ -95,7 +125,24 @@ function FilterControls({
         >
           <option value="all">{t("services.allCentralStates")}</option>
           <option value="All India">{t("services.allIndiaCentral")}</option>
-          <option value="Gujarat">{t("common.gujarat")}</option>
+          {statesList.length > 0 && (
+            <optgroup label="28 States">
+              {statesList.map((st) => (
+                <option key={st.slug} value={st.name}>
+                  {st.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {utsList.length > 0 && (
+            <optgroup label="8 Union Territories">
+              {utsList.map((ut) => (
+                <option key={ut.slug} value={ut.name}>
+                  {ut.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </div>
 
@@ -132,6 +179,7 @@ export function ServicesDirectoryClient() {
   const { language, t } = useLanguage();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedGovLevel, setSelectedGovLevel] = useState("all");
   const [selectedState, setSelectedState] = useState("all");
   const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode | "all">("all");
   const [sortBy, setSortBy] = useState<"popular" | "az">("popular");
@@ -144,7 +192,12 @@ export function ServicesDirectoryClient() {
     limit: PAGE_SIZE,
     q: query.trim() || undefined,
     category: selectedCategory !== "all" ? selectedCategory : undefined,
+    governmentLevel: selectedGovLevel !== "all" ? selectedGovLevel : undefined,
     state: selectedState !== "all" ? selectedState : undefined,
+    includeCentral:
+      selectedState !== "all" && selectedState !== "All India"
+        ? "true"
+        : undefined,
     sort: sortBy === "az" ? "title_asc" : "featured",
   });
 
@@ -161,6 +214,7 @@ export function ServicesDirectoryClient() {
   const resetFilters = () => {
     setQuery("");
     setSelectedCategory("all");
+    setSelectedGovLevel("all");
     setSelectedState("all");
     setSelectedLanguage("all");
     setSortBy("popular");
@@ -193,10 +247,15 @@ export function ServicesDirectoryClient() {
             </div>
             <FilterControls
               selectedCategory={selectedCategory}
+              selectedGovLevel={selectedGovLevel}
               selectedState={selectedState}
               selectedLanguage={selectedLanguage}
               onSelectCategory={(cat) => {
                 setSelectedCategory(cat);
+                setPage(1);
+              }}
+              onSelectGovLevel={(level) => {
+                setSelectedGovLevel(level);
                 setPage(1);
               }}
               onSelectState={(state) => {
@@ -268,10 +327,15 @@ export function ServicesDirectoryClient() {
               </div>
               <FilterControls
                 selectedCategory={selectedCategory}
+                selectedGovLevel={selectedGovLevel}
                 selectedState={selectedState}
                 selectedLanguage={selectedLanguage}
                 onSelectCategory={(cat) => {
                   setSelectedCategory(cat);
+                  setPage(1);
+                }}
+                onSelectGovLevel={(level) => {
+                  setSelectedGovLevel(level);
                   setPage(1);
                 }}
                 onSelectState={(state) => {

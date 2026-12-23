@@ -33,9 +33,20 @@ html {
 body {
   background-color: var(--color-white);
   color: var(--color-text);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter), "Noto Sans Devanagari", "Noto Sans Gujarati", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:lang(hi),
+:lang(mr) {
+  font-family: "Noto Sans Devanagari", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+:lang(gu) {
+  font-family: "Noto Sans Gujarati", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.65;
 }
 
 h1,
@@ -44,12 +55,39 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-manrope), "Noto Sans Devanagari", "Noto Sans Gujarati", ui-sans-serif, system-ui, sans-serif;
 }
 
 *:focus-visible {
   outline: 2px solid #643143;
   outline-offset: 2px;
+}
+
+@keyframes ihd-category-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ihd-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ihd-category-marquee 48s linear infinite;
+  will-change: transform;
+}
+
+.ihd-marquee-viewport:hover .ihd-marquee-track,
+.ihd-marquee-viewport:focus-within .ihd-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ihd-marquee-track {
+    animation: none;
+  }
 }
 
 @media print {

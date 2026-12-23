@@ -1,7 +1,11 @@
 const env = require("../../config/env");
 const { buildSystemPrompt } = require("../prompts/systemPrompt");
+const quotaManager = require("../cloudflare/quotaManager");
 
 function isLlmConfigured() {
+  if (env.aiProvider === "cloudflare") {
+    return Boolean(env.cloudflareAccountId && env.cloudflareApiToken);
+  }
   if (env.aiProvider === "openai") {
     return Boolean(env.openaiApiKey);
   }
@@ -11,8 +15,7 @@ function isLlmConfigured() {
 function buildContextBlock(retrievedItems, language) {
   return retrievedItems
     .map(({ doc }, idx) => {
-      const title =
-        doc.title?.[language] || doc.title?.en || doc.slug;
+      const title = doc.title?.[language] || doc.title?.en || doc.slug;
       const p = doc.structuredPayload || {};
       const pick = (obj) =>
         obj && typeof obj === "object" ? obj[language] || obj.en || "" : obj || "";
@@ -73,6 +76,80 @@ async function generateWithLlm({
     .join("\n");
 
   const fullUserPrompt = `${lengthHint}\n\nCONTEXT:\n${contextBlock}\n\nRECENT CONVERSATION:\n${recentHistory}\n\nUSER QUESTION:\n${userMessage}`;
+
+  if (env.aiProvider === "cloudflare") {
+    if (!quotaManager.canSpendNeurons()) {
+      return null;
+    }
+
+    const topSlug = retrievedItems[0]?.doc?.slug || "";
+    const cacheKey = `${language}:${responseLength}:${topSlug}:${String(userMessage)
+      .trim()
+      .toLowerCase()}`;
+    if (!history || history.length === 0) {
+      const cached = quotaManager.getCachedAnswer(cacheKey);
+      if (cached) return cached;
+    }
+
+    const model = env.cloudflareLlmModel || "@cf/zai-org/glm-4.7-flash";
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(
+      env.cloudflareAccountId
+    )}/ai/v1/chat/completions`;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${env.cloudflareApiToken}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          max_tokens: 2048,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: fullUserPrompt },
+          ],
+        }),
+        signal: controller.signal,
+      });
+
+      if (res.status === 429) {
+        quotaManager.markQuotaExhausted();
+        return null;
+      }
+      if (!res.ok) return null;
+
+      const json = await res.json();
+      const text = json?.choices?.[0]?.message?.content;
+      const tokens = json?.usage?.total_tokens || 0;
+      const neurons = json?.usage?.neurons || 0;
+      quotaManager.recordUsage({ neurons: neurons || 1, type: "llm" });
+
+      if (!text || !String(text).trim()) {
+        return null;
+      }
+
+      const result = {
+        text: String(text).trim(),
+        tokens,
+        provider: "cloudflare",
+        model,
+      };
+      if (!history || history.length === 0) {
+        quotaManager.setCachedAnswer(cacheKey, result);
+      }
+      return result;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);

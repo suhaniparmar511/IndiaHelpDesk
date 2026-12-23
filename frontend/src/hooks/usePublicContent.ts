@@ -22,6 +22,8 @@ export const PUBLIC_CONTENT_KEYS = {
     [...PUBLIC_CONTENT_KEYS.all, "schemes", "detail", slug, lang] as const,
   search: (q: string, lang: LanguageCode) =>
     [...PUBLIC_CONTENT_KEYS.all, "search", q, lang] as const,
+  geography: (type?: "state" | "ut") =>
+    [...PUBLIC_CONTENT_KEYS.all, "geography", type || "all"] as const,
 };
 
 export function usePublicCategories(lang: LanguageCode) {
@@ -44,7 +46,11 @@ export function usePublicServices(params: {
   limit?: number;
   q?: string;
   category?: string;
+  subcategory?: string;
   state?: string;
+  district?: string;
+  governmentLevel?: string;
+  includeCentral?: string;
   sort?: string;
 }) {
   return useQuery({
@@ -96,5 +102,12 @@ export function usePublicSearch(q: string, lang: LanguageCode) {
   return useQuery({
     queryKey: PUBLIC_CONTENT_KEYS.search(q, lang),
     queryFn: () => publicContentService.searchAll({ q, lang }),
+  });
+}
+
+export function usePublicGeography(type?: "state" | "ut") {
+  return useQuery({
+    queryKey: PUBLIC_CONTENT_KEYS.geography(type),
+    queryFn: () => publicContentService.listGeography(type),
   });
 }

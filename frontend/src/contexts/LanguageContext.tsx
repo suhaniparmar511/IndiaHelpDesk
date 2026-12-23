@@ -9,19 +9,16 @@ import {
   type ReactNode,
 } from "react";
 import { translate, translateRaw } from "@/locales";
-import type { LanguageCode } from "@/types";
+import {
+  ALL_LANGUAGE_CODES,
+  LANGUAGE_OPTIONS,
+  getLanguageMeta,
+  type LanguageCode,
+  type LanguageOption,
+} from "@/constants/languages";
 
-interface LanguageOption {
-  code: LanguageCode;
-  label: string;
-  nativeLabel: string;
-}
-
-export const LANGUAGE_OPTIONS: LanguageOption[] = [
-  { code: "en", label: "English", nativeLabel: "English" },
-  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी" },
-  { code: "gu", label: "Gujarati", nativeLabel: "ગુજરાતી" },
-];
+export { LANGUAGE_OPTIONS };
+export type { LanguageOption };
 
 const STORAGE_KEY = "ihd_language";
 const LANG_EVENT = "ihd-language-change";
@@ -37,8 +34,8 @@ function subscribeLanguage(callback: () => void) {
 
 function getClientLanguage(): LanguageCode {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "hi" || saved === "gu") {
+    const saved = window.localStorage.getItem(STORAGE_KEY) as LanguageCode | null;
+    if (saved && ALL_LANGUAGE_CODES.includes(saved)) {
       return saved;
     }
   } catch {
@@ -53,6 +50,7 @@ function getServerLanguage(): LanguageCode {
 
 interface LanguageContextValue {
   language: LanguageCode;
+  languageMeta: LanguageOption;
   setLanguage: (lang: LanguageCode) => void;
   t: (key: string, vars?: Record<string, string | number>) => string;
   tRaw: <T = unknown>(key: string) => T;
@@ -68,9 +66,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     getClientLanguage,
     getServerLanguage
   );
+  const languageMeta = getLanguageMeta(language);
 
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.dir = "ltr";
   }, [language]);
 
   const setLanguage = useCallback((lang: LanguageCode) => {
@@ -94,7 +94,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, tRaw }}>
+    <LanguageContext.Provider
+      value={{ language, languageMeta, setLanguage, t, tRaw }}
+    >
       {children}
     </LanguageContext.Provider>
   );

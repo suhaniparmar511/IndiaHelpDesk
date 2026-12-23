@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { useUserAuth } from "@/contexts/UserAuthContext";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/contexts/ToastContext";
 import { userAuthService } from "@/services/userAuthService";
@@ -20,10 +20,9 @@ export function BookmarkButton({
   itemSlug,
   itemTitle,
 }: BookmarkButtonProps) {
-  const router = useRouter();
-  const pathname = usePathname();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useUserAuth();
+  const { openAuthModal } = useAuthModal();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
 
@@ -65,7 +64,7 @@ export function BookmarkButton({
   const handleClick = () => {
     if (!isAuthenticated) {
       showToast(t("nav.bookmarkLoginPrompt"), "info");
-      router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
+      openAuthModal("login");
       return;
     }
     toggleMutation.mutate();

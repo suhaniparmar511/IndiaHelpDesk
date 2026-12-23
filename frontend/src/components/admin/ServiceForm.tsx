@@ -34,6 +34,7 @@ const localizedTextSchema = z.object({
   en: z.string(),
   hi: z.string(),
   gu: z.string(),
+  mr: z.string(),
 });
 
 const serviceFormSchema = z
@@ -57,10 +58,16 @@ const serviceFormSchema = z
     state: z.string().trim().min(2, "State is required"),
     serviceType: z.enum(["central", "state", "both"]),
     eligibility: localizedTextSchema,
+    whoCanApplyText: localizedTextSchema,
     requiredDocumentsText: localizedTextSchema,
     applicationStepsText: localizedTextSchema,
     fees: localizedTextSchema,
     processingTime: localizedTextSchema,
+    trackingGuide: localizedTextSchema,
+    trackingUrl: z
+      .string()
+      .trim()
+      .refine((v) => !v || /^https?:\/\/.+/.test(v), "Enter a valid http(s) URL"),
     officialApplicationUrl: z
       .string()
       .trim()
@@ -111,27 +118,72 @@ function mapInitialValues(record?: ServiceRecord): ServiceFormValues {
       : "";
 
   return {
-    title: record?.title ?? { en: "", hi: "", gu: "" },
+    title: {
+      en: record?.title?.en ?? "",
+      hi: record?.title?.hi ?? "",
+      gu: record?.title?.gu ?? "",
+      mr: record?.title?.mr ?? "",
+    },
     slug: record?.slug ?? "",
-    shortDescription: record?.shortDescription ?? { en: "", hi: "", gu: "" },
-    description: record?.description ?? { en: "", hi: "", gu: "" },
+    shortDescription: {
+      en: record?.shortDescription?.en ?? "",
+      hi: record?.shortDescription?.hi ?? "",
+      gu: record?.shortDescription?.gu ?? "",
+      mr: record?.shortDescription?.mr ?? "",
+    },
+    description: {
+      en: record?.description?.en ?? "",
+      hi: record?.description?.hi ?? "",
+      gu: record?.description?.gu ?? "",
+      mr: record?.description?.mr ?? "",
+    },
     category: categoryId,
     department: record?.department ?? "",
     state: record?.state ?? "All India",
     serviceType: record?.serviceType ?? "central",
-    eligibility: record?.eligibility ?? { en: "", hi: "", gu: "" },
+    eligibility: {
+      en: record?.eligibility?.en ?? "",
+      hi: record?.eligibility?.hi ?? "",
+      gu: record?.eligibility?.gu ?? "",
+      mr: record?.eligibility?.mr ?? "",
+    },
+    whoCanApplyText: {
+      en: arrayToLines(record?.whoCanApply?.en),
+      hi: arrayToLines(record?.whoCanApply?.hi),
+      gu: arrayToLines(record?.whoCanApply?.gu),
+      mr: arrayToLines(record?.whoCanApply?.mr),
+    },
     requiredDocumentsText: {
       en: arrayToLines(record?.requiredDocuments?.en),
       hi: arrayToLines(record?.requiredDocuments?.hi),
       gu: arrayToLines(record?.requiredDocuments?.gu),
+      mr: arrayToLines(record?.requiredDocuments?.mr),
     },
     applicationStepsText: {
       en: arrayToLines(record?.applicationSteps?.en),
       hi: arrayToLines(record?.applicationSteps?.hi),
       gu: arrayToLines(record?.applicationSteps?.gu),
+      mr: arrayToLines(record?.applicationSteps?.mr),
     },
-    fees: record?.fees ?? { en: "", hi: "", gu: "" },
-    processingTime: record?.processingTime ?? { en: "", hi: "", gu: "" },
+    fees: {
+      en: record?.fees?.en ?? "",
+      hi: record?.fees?.hi ?? "",
+      gu: record?.fees?.gu ?? "",
+      mr: record?.fees?.mr ?? "",
+    },
+    processingTime: {
+      en: record?.processingTime?.en ?? "",
+      hi: record?.processingTime?.hi ?? "",
+      gu: record?.processingTime?.gu ?? "",
+      mr: record?.processingTime?.mr ?? "",
+    },
+    trackingGuide: {
+      en: record?.trackingGuide?.en ?? "",
+      hi: record?.trackingGuide?.hi ?? "",
+      gu: record?.trackingGuide?.gu ?? "",
+      mr: record?.trackingGuide?.mr ?? "",
+    },
+    trackingUrl: record?.trackingUrl ?? "",
     officialApplicationUrl: record?.officialApplicationUrl ?? "",
     officialWebsite: record?.officialWebsite ?? "",
     tagsText: arrayToComma(record?.tags),
@@ -186,7 +238,21 @@ export function ServiceForm({ mode, initialData }: ServiceFormProps) {
     en: Boolean(watchedTitle?.en?.trim() && watchedShort?.en?.trim()),
     hi: Boolean(watchedTitle?.hi?.trim() && watchedShort?.hi?.trim()),
     gu: Boolean(watchedTitle?.gu?.trim() && watchedShort?.gu?.trim()),
+    mr: Boolean(watchedTitle?.mr?.trim() && watchedShort?.mr?.trim()),
   };
+
+  const nineSectionChecks = [
+    { key: "Overview", ok: Boolean(watch("description.en")?.trim()) },
+    { key: "Who can apply", ok: Boolean(watch("whoCanApplyText.en")?.trim()) },
+    { key: "Eligibility", ok: Boolean(watch("eligibility.en")?.trim()) },
+    { key: "Documents", ok: Boolean(watch("requiredDocumentsText.en")?.trim()) },
+    { key: "Fees & time", ok: Boolean(watch("fees.en")?.trim() || watch("processingTime.en")?.trim()) },
+    { key: "Steps", ok: Boolean(watch("applicationStepsText.en")?.trim()) },
+    { key: "Tracking", ok: Boolean(watch("trackingGuide.en")?.trim() || watch("trackingUrl")?.trim()) },
+    { key: "FAQs", ok: Boolean(initialData?.faqs?.length) },
+    { key: "Official source", ok: Boolean(watch("officialApplicationUrl")?.trim() || watch("officialWebsite")?.trim()) },
+  ];
+  const completedSectionsCount = nineSectionChecks.filter((s) => s.ok).length;
 
   const onSubmit = async (values: ServiceFormValues) => {
     const payload: ServicePayload = {
@@ -199,18 +265,28 @@ export function ServiceForm({ mode, initialData }: ServiceFormProps) {
       state: values.state.trim(),
       serviceType: values.serviceType,
       eligibility: values.eligibility,
+      whoCanApply: {
+        en: linesToArray(values.whoCanApplyText.en),
+        hi: linesToArray(values.whoCanApplyText.hi),
+        gu: linesToArray(values.whoCanApplyText.gu),
+        mr: linesToArray(values.whoCanApplyText.mr),
+      },
       requiredDocuments: {
         en: linesToArray(values.requiredDocumentsText.en),
         hi: linesToArray(values.requiredDocumentsText.hi),
         gu: linesToArray(values.requiredDocumentsText.gu),
+        mr: linesToArray(values.requiredDocumentsText.mr),
       },
       applicationSteps: {
         en: linesToArray(values.applicationStepsText.en),
         hi: linesToArray(values.applicationStepsText.hi),
         gu: linesToArray(values.applicationStepsText.gu),
+        mr: linesToArray(values.applicationStepsText.mr),
       },
       fees: values.fees,
       processingTime: values.processingTime,
+      trackingGuide: values.trackingGuide,
+      trackingUrl: values.trackingUrl.trim(),
       officialApplicationUrl: values.officialApplicationUrl.trim(),
       officialWebsite: values.officialWebsite.trim(),
       tags: commaToArray(values.tagsText),
@@ -271,6 +347,32 @@ export function ServiceForm({ mode, initialData }: ServiceFormProps) {
               ? "Create Service"
               : "Save Changes"}
           </Button>
+        </div>
+      </div>
+
+      {/* 9-Section Guide Completeness Indicator */}
+      <div className="rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#292329]">
+            9-Section Guide Completeness: {completedSectionsCount}/9 sections
+          </span>
+          <span className="text-[11px] text-[#766B71]">
+            Languages ready: {Object.values(langCompletion).filter(Boolean).length}/4 (EN, HI, GU, MR)
+          </span>
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {nineSectionChecks.map((sec) => (
+            <span
+              key={sec.key}
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                sec.ok
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-white text-[#766B71] border border-[#EADFE3]"
+              }`}
+            >
+              {sec.ok ? "✓" : "○"} {sec.key}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -413,6 +515,48 @@ export function ServiceForm({ mode, initialData }: ServiceFormProps) {
                 placeholder={"Visit the official portal\nRegister or sign in\nUpload documents and submit"}
                 {...register(`applicationStepsText.${activeLang}`)}
               />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-[#292329]">
+                Who Can Apply ({activeLang.toUpperCase()}) — one applicant type per line
+              </label>
+              <textarea
+                key={`who-${activeLang}`}
+                rows={3}
+                className={INPUT_CLASS}
+                placeholder={"Indian citizens\nResidents of the state"}
+                {...register(`whoCanApplyText.${activeLang}`)}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#292329]">
+                  How to Track ({activeLang.toUpperCase()})
+                </label>
+                <textarea
+                  key={`track-${activeLang}`}
+                  rows={2}
+                  className={INPUT_CLASS}
+                  placeholder="Enter tracking instructions and reference number details..."
+                  {...register(`trackingGuide.${activeLang}`)}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#292329]">
+                  Official Tracking URL
+                </label>
+                <input
+                  type="url"
+                  className={INPUT_CLASS}
+                  placeholder="https://..."
+                  {...register("trackingUrl")}
+                />
+                {errors.trackingUrl && (
+                  <p className="mt-1 text-xs text-red-600">{errors.trackingUrl.message}</p>
+                )}
+              </div>
             </div>
           </div>
         </div>

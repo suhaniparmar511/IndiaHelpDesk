@@ -1,6 +1,9 @@
 const env = require("../../config/env");
 
 function isProviderConfigured() {
+  if (env.aiProvider === "cloudflare") {
+    return Boolean(env.cloudflareAccountId && env.cloudflareApiToken);
+  }
   if (env.aiProvider === "openai") {
     return Boolean(env.openaiApiKey);
   }
@@ -17,6 +20,28 @@ async function generateEmbedding(text) {
   const timeout = setTimeout(() => controller.abort(), 8000);
 
   try {
+    if (env.aiProvider === "cloudflare" && env.cloudflareAccountId && env.cloudflareApiToken) {
+      const model = "@cf/baai/bge-m3";
+      const res = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(
+          env.cloudflareAccountId
+        )}/ai/run/${model}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${env.cloudflareApiToken}`,
+          },
+          body: JSON.stringify({ text: [input] }),
+          signal: controller.signal,
+        }
+      );
+      if (!res.ok) return null;
+      const json = await res.json();
+      const values = json?.result?.data?.[0];
+      return Array.isArray(values) ? { values, model } : null;
+    }
+
     if (env.aiProvider === "openai" && env.openaiApiKey) {
       const model = env.aiEmbeddingModel || "text-embedding-3-small";
       const res = await fetch("https://api.openai.com/v1/embeddings", {

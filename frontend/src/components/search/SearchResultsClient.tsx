@@ -1,36 +1,25 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Search } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { IllustrationSlot } from "@/components/common/IllustrationSlot";
+import { SmartSearchBar } from "@/components/search/SmartSearchBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePublicSearch } from "@/hooks/usePublicContent";
 
 export function SearchResultsClient() {
   const { language, t } = useLanguage();
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const initialQuery = searchParams.get("q") || "";
-  const [query, setQuery] = useState(initialQuery);
 
   const activeQuery = (searchParams.get("q") || "").trim();
   const searchQuery = usePublicSearch(activeQuery, language);
   const matchingServices = searchQuery.data?.services ?? [];
   const matchingSchemes = searchQuery.data?.schemes ?? [];
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim();
-    router.push(
-      trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search"
-    );
-  };
 
   const total = matchingServices.length + matchingSchemes.length;
 
@@ -42,25 +31,15 @@ export function SearchResultsClient() {
       </h1>
 
       <div className="space-y-8">
-        <form
-          onSubmit={handleSearch}
-          className="flex flex-col gap-3 rounded-2xl border border-[#EADFE3] bg-[#F8F5F6] p-4 sm:flex-row"
-        >
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#766B71]" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("search.placeholder")}
-              aria-label={t("search.placeholder")}
-              className="h-11 w-full rounded-lg border border-[#EADFE3] bg-white pl-10 pr-4 text-sm text-[#292329]"
-            />
-          </div>
-          <Button type="submit" size="md">
-            {t("common.search")}
-          </Button>
-        </form>
+        <div className="rounded-2xl border border-[#EADFE3] bg-[#F8F5F6] p-4">
+          <SmartSearchBar
+            key={activeQuery}
+            initialQuery={activeQuery}
+            placeholder={t("search.placeholder")}
+            buttonLabel={t("common.search")}
+            size="md"
+          />
+        </div>
 
         <p className="text-sm text-[#766B71]">
           {activeQuery

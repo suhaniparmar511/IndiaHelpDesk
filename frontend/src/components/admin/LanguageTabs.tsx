@@ -8,8 +8,9 @@ export const CMS_LANGUAGES: Array<{
   nativeLabel: string;
 }> = [
   { code: "en", label: "English", nativeLabel: "English" },
-  { code: "hi", label: "Hindi", nativeLabel: "हिंदी" },
+  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी" },
   { code: "gu", label: "Gujarati", nativeLabel: "ગુજરાતી" },
+  { code: "mr", label: "Marathi", nativeLabel: "मराठी" },
 ];
 
 interface LanguageTabsProps {

@@ -4,6 +4,8 @@ import { Suspense, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { VoiceAssistantModal } from "@/components/assistant/VoiceAssistantModal";
 
 function SiteChromeInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -18,6 +20,8 @@ function SiteChromeInner({ children }: { children: ReactNode }) {
       <Navbar />
       <div className="flex-1">{children}</div>
       <Footer />
+      <AuthModal />
+      <VoiceAssistantModal />
     </div>
   );
 }

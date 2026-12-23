@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { QueryProvider } from "@/components/common/QueryProvider";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { UserAuthProvider } from "@/contexts/UserAuthContext";
+import { AuthModalProvider } from "@/contexts/AuthModalContext";
+import { VoiceModalProvider } from "@/contexts/VoiceModalContext";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import "./globals.css";
@@ -36,16 +38,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className="min-h-full flex flex-col bg-white text-[#292329]">
         <QueryProvider>
           <LanguageProvider>
             <UserAuthProvider>
-              <ToastProvider>
-                <SiteChrome>{children}</SiteChrome>
-              </ToastProvider>
+              <AuthModalProvider>
+                <VoiceModalProvider>
+                  <ToastProvider>
+                    <SiteChrome>{children}</SiteChrome>
+                  </ToastProvider>
+                </VoiceModalProvider>
+              </AuthModalProvider>
             </UserAuthProvider>
           </LanguageProvider>
         </QueryProvider>

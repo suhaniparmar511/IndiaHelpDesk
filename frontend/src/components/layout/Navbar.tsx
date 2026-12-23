@@ -2,23 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Bookmark, ChevronDown, Globe, LogIn, LogOut, Menu, Search, User, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Bookmark, ChevronDown, LogIn, LogOut, Menu, Search, User, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "@/components/common/Button";
-import { LANGUAGE_OPTIONS, useLanguage } from "@/contexts/LanguageContext";
+import { SmartSearchBar } from "@/components/search/SmartSearchBar";
+import { LanguageSelector } from "./LanguageSelector";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useUserAuth } from "@/contexts/UserAuthContext";
-import type { LanguageCode } from "@/types";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const { user, isAuthenticated, logout } = useUserAuth();
+  const { openAuthModal } = useAuthModal();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [quickQuery, setQuickQuery] = useState("");
 
   const navItems = [
     { label: t("nav.home"), href: "/" },
@@ -27,14 +28,6 @@ export function Navbar() {
     { label: t("nav.assistant"), href: "/assistant" },
     { label: t("nav.about"), href: "/about" },
   ];
-
-  const handleQuickSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = quickQuery.trim();
-    setSearchOpen(false);
-    setMobileOpen(false);
-    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#EADFE3] bg-white/95 backdrop-blur-sm">
@@ -67,21 +60,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2.5 lg:flex">
-          <div className="relative flex items-center">
-            <Globe className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#643143]" />
-            <select
-              aria-label={t("nav.selectLanguage")}
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-              className="h-9 rounded-lg border border-[#EADFE3] bg-white pl-8 pr-3 text-xs font-medium text-[#292329] hover:border-[#643143]/50 focus:border-[#643143] focus:outline-none cursor-pointer"
-            >
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <option key={opt.code} value={opt.code}>
-                  {opt.nativeLabel}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LanguageSelector compact />
 
           <button
             type="button"
@@ -137,12 +116,16 @@ export function Navbar() {
               )}
             </div>
           ) : (
-            <Link href="/login">
-              <Button variant="outline" size="sm" className="whitespace-nowrap">
-                <LogIn className="h-3.5 w-3.5" />
-                {t("nav.login")}
-              </Button>
-            </Link>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="whitespace-nowrap"
+              onClick={() => openAuthModal("login")}
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              {t("nav.getStarted")}
+            </Button>
           )}
         </div>
 
@@ -173,22 +156,16 @@ export function Navbar() {
 
       {searchOpen && (
         <div className="border-t border-[#EADFE3] bg-[#F8F5F6] px-4 py-3 sm:px-6 lg:px-8">
-          <form
-            onSubmit={handleQuickSearch}
-            className="mx-auto flex max-w-2xl items-center gap-2"
-          >
-            <input
-              type="search"
-              value={quickQuery}
-              onChange={(e) => setQuickQuery(e.target.value)}
-              placeholder={t("hero.searchPlaceholder")}
-              aria-label={t("hero.searchPlaceholder")}
-              className="h-10 flex-1 rounded-lg border border-[#EADFE3] bg-white px-3.5 text-sm text-[#292329] placeholder:text-[#766B71] focus:border-[#643143] focus:outline-none"
+          <div className="mx-auto max-w-2xl">
+            <SmartSearchBar
+              size="md"
+              autoFocus
+              onNavigate={() => {
+                setSearchOpen(false);
+                setMobileOpen(false);
+              }}
             />
-            <Button type="submit" size="md">
-              {t("hero.searchButton")}
-            </Button>
-          </form>
+          </div>
         </div>
       )}
 
@@ -222,18 +199,7 @@ export function Navbar() {
               <span className="text-xs font-medium text-[#766B71]">
                 {t("nav.language")}
               </span>
-              <select
-                aria-label={t("nav.selectLanguage")}
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-                className="h-9 rounded-lg border border-[#EADFE3] bg-white px-3 text-xs font-medium text-[#292329]"
-              >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.nativeLabel}
-                  </option>
-                ))}
-              </select>
+              <LanguageSelector compact align="right" />
             </div>
             {isAuthenticated && user ? (
               <div className="grid grid-cols-2 gap-2">
@@ -264,16 +230,30 @@ export function Navbar() {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <Link href="/login" onClick={() => setMobileOpen(false)}>
-                  <Button variant="outline" className="w-full" size="sm">
-                    {t("nav.login")}
-                  </Button>
-                </Link>
-                <Link href="/register" onClick={() => setMobileOpen(false)}>
-                  <Button variant="secondary" className="w-full" size="sm">
-                    {t("nav.register")}
-                  </Button>
-                </Link>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  size="sm"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openAuthModal("login");
+                  }}
+                >
+                  {t("nav.getStarted")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  size="sm"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openAuthModal("register");
+                  }}
+                >
+                  {t("nav.register")}
+                </Button>
               </div>
             )}
           </div>

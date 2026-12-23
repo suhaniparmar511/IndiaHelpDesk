@@ -1,25 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ArrowRight } from "lucide-react";
-import { Button } from "@/components/common/Button";
+import { Mic } from "lucide-react";
 import { IllustrationSlot } from "@/components/common/IllustrationSlot";
+import { SmartSearchBar } from "@/components/search/SmartSearchBar";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useVoiceModal } from "@/contexts/VoiceModalContext";
 
 export function HeroSection() {
   const router = useRouter();
   const { t, tRaw } = useLanguage();
-  const [query, setQuery] = useState("");
+  const { openVoiceModal } = useVoiceModal();
   const suggestions = tRaw<string[]>("hero.suggestions") || [];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim();
-    router.push(
-      trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/services"
-    );
-  };
 
   return (
     <section className="border-b border-[#EADFE3] bg-white">
@@ -37,26 +29,29 @@ export function HeroSection() {
             {t("hero.subtext")}
           </p>
 
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#766B71]" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("hero.searchPlaceholder")}
-                aria-label={t("hero.searchPlaceholder")}
-                className="h-12 w-full rounded-xl border border-[#EADFE3] bg-white pl-11 pr-4 text-sm text-[#292329] placeholder:text-[#766B71] shadow-xs focus:border-[#643143] focus:outline-none"
-              />
-            </div>
-            <Button type="submit" size="lg" className="rounded-xl sm:px-7">
-              {t("hero.searchButton")}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </form>
+          <div className="mt-8">
+            <SmartSearchBar showButtonIcon size="lg" />
+          </div>
+
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={openVoiceModal}
+              className="group inline-flex w-full items-center gap-3.5 rounded-2xl border border-[#EADFE3] bg-[#F8F5F6] px-4 py-3 text-left transition-colors hover:border-[#643143]/50 hover:bg-white sm:w-auto cursor-pointer"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#643143] text-white shadow-xs transition-transform group-hover:scale-105">
+                <Mic className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block font-heading text-sm font-bold text-[#292329]">
+                  {t("voice.speakProblem")}
+                </span>
+                <span className="block text-xs text-[#766B71]">
+                  {t("voice.speakProblemSubtitle")}
+                </span>
+              </span>
+            </button>
+          </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-[#766B71]">

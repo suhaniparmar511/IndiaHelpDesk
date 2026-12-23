@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/apiClient";
 
-export type CmsLang = "en" | "hi" | "gu";
+export type CmsLang = "en" | "hi" | "gu" | "mr";
 export type ContentStatus = "draft" | "published" | "archived";
 export type VerificationStatus =
   | "unverified"
@@ -12,12 +12,14 @@ export interface LocalizedText {
   en: string;
   hi: string;
   gu: string;
+  mr?: string;
 }
 
 export interface LocalizedList {
   en: string[];
   hi: string[];
   gu: string[];
+  mr?: string[];
 }
 
 export interface PaginationMeta {
@@ -74,6 +76,10 @@ export interface ServiceRecord {
   applicationSteps: LocalizedList;
   fees: LocalizedText;
   processingTime: LocalizedText;
+  whoCanApply?: LocalizedList;
+  trackingGuide?: LocalizedText;
+  faqs?: unknown[];
+  trackingUrl?: string;
   officialApplicationUrl: string;
   officialWebsite: string;
   tags: string[];
@@ -101,6 +107,10 @@ export interface ServicePayload {
   applicationSteps: LocalizedList;
   fees: LocalizedText;
   processingTime: LocalizedText;
+  whoCanApply?: LocalizedList;
+  trackingGuide?: LocalizedText;
+  faqs?: unknown[];
+  trackingUrl?: string;
   officialApplicationUrl?: string;
   officialWebsite?: string;
   tags?: string[];
@@ -339,6 +349,30 @@ export const adminCmsService = {
     const res = await apiClient.delete<ApiEnvelope<{ id: string; slug: string }>>(
       `/services/${id}`
     );
+    return res.data.data;
+  },
+
+  async bulkImportServices(payload: {
+    items: Record<string, unknown>[];
+    dryRun?: boolean;
+  }) {
+    const res = await apiClient.post<
+      ApiEnvelope<{
+        dryRun: boolean;
+        totalRows: number;
+        validCount?: number;
+        createdCount?: number;
+        errorCount: number;
+        errors: Array<{ row: number; slug: string; error: string }>;
+        preview?: Array<{
+          slug: string;
+          title: string;
+          state: string;
+          governmentLevel: string;
+          status: string;
+        }>;
+      }>
+    >("/admin/services/bulk-import", payload);
     return res.data.data;
   },
 

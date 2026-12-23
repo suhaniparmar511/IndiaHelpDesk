@@ -19,6 +19,8 @@ const categorySchema = new mongoose.Schema(
     icon: { type: String, trim: true, default: "" },
     image: { type: String, trim: true, default: "" },
     displayOrder: { type: Number, default: 0 },
+    featured: { type: Boolean, default: false },
+    isActive: { type: Boolean, default: true },
     subcategories: [
       {
         _id: false,

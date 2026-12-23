@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const localesDir = path.resolve(process.cwd(), "src/locales");
-const locales = ["en", "hi", "gu"];
+const locales = ["en", "hi", "gu", "mr"];
 
 function flattenKeys(obj, prefix = "") {
   const keys = [];
@@ -67,4 +67,4 @@ for (const lang of locales) {
 if (missingCount > 0) {
   process.exit(1);
 }
-console.log("Translation audit passed with 0 missing keys across EN, HI, GU.");
+console.log("Translation audit passed with 0 missing keys across EN, HI, GU, MR.");

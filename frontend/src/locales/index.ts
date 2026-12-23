@@ -1,12 +1,14 @@
 import en from "./en.json";
 import hi from "./hi.json";
 import gu from "./gu.json";
+import mr from "./mr.json";
 import type { LanguageCode } from "@/types";
 
-export const LOCALES: Record<LanguageCode, typeof en> = {
+export const LOCALES: Record<LanguageCode, Record<string, unknown>> = {
   en,
   hi,
   gu,
+  mr,
 };
 
 function getNestedValue(obj: unknown, path: string): unknown {
