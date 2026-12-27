@@ -1,108 +1,190 @@
-# 🇮🇳 IndiaHelpDesk – Find the Right Government Service
+# 🇮🇳 IndiaHelpDesk – Your Services, Simplified
 
-**One platform. Easier access to government services and schemes.**
+**IndiaHelpDesk** is a multilingual, AI-powered government services discovery and guidance platform designed to help Indian citizens find government services, explore welfare schemes, understand eligibility criteria, prepare required documents and access official application portals — all from one place.
 
-IndiaHelpDesk is a multilingual, AI-powered platform designed to help Indian citizens discover government services and welfare schemes, understand eligibility criteria, identify required documents, follow application procedures, and access official government portals — all in one place.
+Our goal is to simplify access to government information through an intuitive interface, intelligent assistance and regional language support.
 
-The platform aims to simplify complex government information through an accessible, user-friendly experience in **English, Hindi, and Gujarati**.
-
-> **Our Mission:** Make government information easier to discover, understand, and access for every citizen.
+<p align="center">
+  <strong>Discover Government Services. Understand Schemes. Access Official Resources.</strong>
+</p>
 
 ---
 
-## 🌟 Overview
+## 🌐 Project Overview
 
-Finding the right government service or welfare scheme can be confusing. Citizens often have to visit multiple websites, understand complicated eligibility requirements, and search through lengthy documentation.
+Navigating government websites and understanding application procedures can be difficult and time-consuming.
 
-IndiaHelpDesk addresses this problem by bringing essential information together in a centralized discovery platform.
+IndiaHelpDesk addresses this challenge by bringing government service information and scheme guidance into one organized platform.
 
-Users can explore services, discover relevant schemes, understand application requirements, and get AI-assisted guidance without navigating multiple websites.
+Citizens can search for services, explore schemes, read application guides, check eligibility and interact with an AI Assistant in their preferred supported language.
 
-**Important:** IndiaHelpDesk is an independent information and discovery platform. It is not affiliated with any government department and does not issue certificates, process applications, approve benefits, or guarantee scheme eligibility.
+**IndiaHelpDesk is an independent information and guidance platform. It is not affiliated with or operated by the Government of India or any government department.**
 
 ---
 
 ## ✨ Key Features
 
-### 🔍 Government Service Discovery
-- Discover essential central and state government services.
-- Search and explore services by category.
-- Understand application procedures.
-- View eligibility requirements and required documents.
-- Access official application portals.
+### 1. Government Services Discovery
+- Explore government services through organized categories and subcategories.
+- Discover Central Government and State/UT-level services.
+- Search services by name, category and related keywords.
+- View detailed service information.
+- Access official government application portals.
+- Browse service guides with structured information.
 
-### 🏛️ Government Scheme Discovery
+### 2. Government Schemes Discovery
 - Explore government welfare schemes.
-- Understand scheme benefits and eligibility.
-- Find required documents and application steps.
-- Discover relevant schemes based on user requirements.
-- Access official scheme information sources.
+- Find schemes based on beneficiary groups.
+- Understand scheme objectives and benefits.
+- Review eligibility requirements.
+- Discover application procedures and required documents.
+- Access official scheme information and portals.
 
-### 🤖 AI-Powered Government Assistant
+### 3. Detailed Service Guides
+
+Service detail pages organize information into nine sections:
+
+1. Overview.
+2. Who can apply?
+3. Eligibility conditions.
+4. Required documents.
+5. Fees & processing time.
+6. Step-by-step process.
+7. How to track.
+8. FAQs.
+9. Official source & verification.
+
+### 4. AI-Powered Government Assistance
 - Ask questions about government services and schemes.
-- Get simplified explanations of complex information.
-- Receive guidance about eligibility and documentation.
-- Ask follow-up questions in a conversational format.
-- Supports English, Hindi, and Gujarati.
-- Uses available platform knowledge and official source references to guide responses.
+- Discover relevant services from natural-language questions.
+- Get guidance about eligibility and application procedures.
+- Find relevant service pages.
+- Receive contextual answers and official source references where available.
+- Ask follow-up questions.
 
-### 🌐 Multilingual Experience
-- English
-- Hindi
-- Gujarati
+### 5. Voice Assistant
+- Interact with the AI Assistant using voice input.
+- Convert speech into text where supported.
+- Ask questions without manually typing.
+- Receive responses in the selected language where supported by the configured AI and speech models.
 
-Designed to make government information accessible to people with different language preferences.
+### 6. Multilingual Support
 
-### 👤 User Accounts
-- Optional user registration and login.
-- Personalized user profile.
-- Save favourite services and schemes.
-- Bookmark useful information.
-- Access saved information when logged in.
+IndiaHelpDesk supports four languages:
 
-### 🛠️ Admin Dashboard
-- Centralized administration panel.
-- Manage government services and schemes.
-- Add, edit, publish, and archive content.
-- Manage categories and official sources.
-- Manage multilingual content.
-- Track content verification status.
-- View dashboard statistics and administrative activity.
+| Language | Code | Native Name |
+|---|---|---|
+| English | en | English |
+| Gujarati | gu | ગુજરાતી |
+| Hindi | hi | हिन्दी |
+| Marathi | mr | मराठी |
 
-### 🔐 Security
-- JWT-based authentication.
-- Password hashing with bcrypt.
-- Role-based access control.
-- Separate user and admin account collections.
-- Protected administrative APIs.
-- Request validation and API security middleware.
+Language support covers the website interface and localized content where translations are available.
+
+### 7. Smart Search
+- Search government services and schemes.
+- Receive relevant suggestions.
+- Find information through keywords and related terms.
+- Discover matching services from user queries.
+
+### 8. Eligibility Checker
+- Explore potentially relevant schemes based on user-provided information.
+- Understand eligibility conditions.
+- Identify matching opportunities.
+- Review the reasons behind suggested matches.
+
+Eligibility results are informational and do not guarantee government approval or benefit eligibility.
+
+### 9. User Features
+- User registration and login.
+- Personal account.
+- Saved services and schemes, where available.
+- Language preferences.
+- Access to supported user-specific features.
+
+### 10. Admin Dashboard
+A dedicated administration interface for managing platform content.
+
+Administrative capabilities include:
+- Service management.
+- Scheme management.
+- Category management.
+- Content verification.
+- Translation management.
+- User management.
+- Feedback management.
+- Dashboard analytics where supported.
+
+### 11. Responsive Design
+Designed to adapt to:
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Android smartphones.
+- iPhones.
+
+### 12. Branding and User Experience
+- IndiaHelpDesk animated logo introduction.
+- Modern navigation.
+- Consistent burgundy-and-white visual identity.
+- Responsive service and scheme cards.
+- Structured information pages.
+- User-friendly interactions.
 
 ---
 
-## 🖥️ Technology Stack
+## 🛠️ Technology Stack
 
-| Layer | Technologies |
-|---|---|
-| Frontend | Next.js, React, TypeScript |
-| Styling | Tailwind CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas |
-| ODM | Mongoose |
-| Authentication | JWT, bcryptjs |
-| Validation | Zod |
-| API Communication | Axios |
-| Data Fetching | TanStack Query |
-| Forms | React Hook Form |
-| AI Integration | Configurable LLM provider |
-| AI Knowledge Retrieval | RAG, hybrid search, embeddings |
-| Security | Helmet, CORS, Express Rate Limit |
-| Deployment | Vercel, Render, MongoDB Atlas |
+### Frontend
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Axios
+- TanStack Query
+- React Hook Form
+- Zod
+- Lucide Icons
+
+### Backend
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JSON Web Tokens (JWT)
+- bcryptjs
+- Zod
+- Helmet
+- CORS
+- Express Rate Limit
+
+### AI & Intelligent Features
+
+- Configurable AI model integration.
+- Retrieval-Augmented Generation (RAG), where configured.
+- MongoDB-based knowledge retrieval.
+- Speech-to-text integration.
+- Multilingual AI response generation.
+
+### Database & Storage
+
+- MongoDB Atlas.
+- Mongoose schemas and models.
+- Cloudinary or other configured storage integrations, where used.
+
+### Deployment
+
+- Vercel for frontend hosting, if configured.
+- Render or another Node.js hosting provider for backend deployment.
+- MongoDB Atlas for cloud database hosting.
 
 ---
 
-## 🏗️ Project Architecture
+## 🏗️ Project Structure
 
-The project follows a frontend-backend architecture.
+The following is a high-level illustration. Refer to the actual repository for the current implementation.
 
 ```text
 IndiaHelpDesk/
@@ -111,10 +193,17 @@ IndiaHelpDesk/
 │   ├── app/
 │   ├── components/
 │   ├── hooks/
+│   ├── contexts/
 │   ├── services/
-│   ├── lib/
+│   ├── utils/
+│   ├── types/
+│   ├── messages/
+│   │   ├── en.json
+│   │   ├── gu.json
+│   │   ├── hi.json
+│   │   └── mr.json
 │   ├── public/
-│   └── ...
+│   └── package.json
 │
 ├── backend/
 │   ├── config/
@@ -124,52 +213,49 @@ IndiaHelpDesk/
 │   ├── routes/
 │   ├── services/
 │   ├── utils/
-│   ├── scripts/
-│   └── ...
+│   ├── validators/
+│   └── package.json
 │
 ├── docs/
 │
-├── package.json
-└── README.md
+├── .gitignore
+├── README.md
+└── package.json
 ```
-
-*Note: This is the intended architectural overview. Adjust folder names to match the actual repository structure.*
 
 ---
 
-## ⚙️ Getting Started
+## ⚙️ Installation & Setup
 
-Follow these instructions to run IndiaHelpDesk locally.
+### Prerequisites
 
-### 1. Prerequisites
+Install the following:
 
-Make sure you have installed:
+- Node.js (LTS recommended).
+- npm.
+- Git.
+- MongoDB Atlas account or accessible MongoDB instance.
 
-- Node.js (LTS recommended)
-- npm
-- MongoDB Atlas account or a MongoDB instance
-- Git
-
-### 2. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git clone https://github.com/suhaniparmar511/IndiaHelpDesk.git
 ```
 
-Navigate into the project:
+Navigate to the project:
 
 ```bash
-cd YOUR_REPOSITORY
+cd IndiaHelpDesk
 ```
 
-### 3. Install Frontend Dependencies
+### 2. Install frontend dependencies
 
 ```bash
 cd frontend
 npm install
 ```
 
-### 4. Install Backend Dependencies
+### 3. Install backend dependencies
 
 Open another terminal:
 
@@ -178,9 +264,11 @@ cd backend
 npm install
 ```
 
-### 5. Configure Environment Variables
+### 4. Configure environment variables
 
-Create a `.env` file inside the `backend` directory.
+Create the backend `.env` file using the project's actual environment variable requirements.
+
+Example configuration:
 
 ```env
 PORT=5000
@@ -189,219 +277,161 @@ NODE_ENV=development
 MONGODB_URI=your_mongodb_connection_string
 
 JWT_SECRET=your_secure_jwt_secret
-JWT_EXPIRES_IN=1d
 
 FRONTEND_URL=http://localhost:3000
 
-# Configure your chosen AI provider
-AI_PROVIDER=your_ai_provider
-AI_API_KEY=your_ai_api_key
+# Add other AI, voice, storage and service
+# configuration variables required by your implementation.
 ```
 
-Configure the AI variables according to the provider and implementation used by your backend.
+For the frontend, configure the API base URL using the environment variable expected by the existing application.
 
-**Security Notes:**
+Example:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
+
+**Security:**
 - Never commit `.env` files.
-- Never expose API keys or database credentials in frontend code.
-- Use strong production secrets.
-- Keep `.env.example` updated with placeholder values only.
+- Never expose database credentials.
+- Never put private API tokens in `NEXT_PUBLIC_` variables.
+- Use `.env.example` with placeholder values.
+- Keep production secrets in your hosting provider's environment settings.
 
-### 6. Run the Backend
-
-From the backend directory:
+### 5. Start the backend
 
 ```bash
+cd backend
 npm run dev
 ```
 
-Backend development URL:
+Expected local backend address, if configured:
 
 ```text
 http://localhost:5000
 ```
 
-Health check endpoint:
+### 6. Start the frontend
 
-```text
-http://localhost:5000/api/health
-```
-
-### 7. Run the Frontend
-
-From the frontend directory:
+Open another terminal:
 
 ```bash
+cd frontend
 npm run dev
 ```
 
-Frontend development URL:
+Open:
 
 ```text
 http://localhost:3000
 ```
 
-*The commands above assume the corresponding scripts are configured in each package.json. Check the available scripts if a command is not recognized.*
+**Note:** Confirm the available scripts in each `package.json`. Commands may differ depending on the current project configuration.
 
 ---
 
-## 🔌 API Overview
+## 🔐 Authentication & Security
 
-The backend provides REST API endpoints for platform functionality.
+IndiaHelpDesk uses a separate authentication model for administrators and regular users.
 
-| Module | Endpoint | Purpose |
-|---|---|---|
-| Health | `/api/health` | Server health check |
-| Authentication | `/api/auth` | Login and registration |
-| Services | `/api/services` | Government services |
-| Schemes | `/api/schemes` | Government schemes |
-| Categories | `/api/categories` | Service categories |
-| Official Sources | `/api/official-sources` | Official information sources |
-| AI Assistant | `/api/ai/chat` | AI-powered assistance |
-| Bookmarks | `/api/bookmarks` | Saved services and schemes |
+Security principles:
 
-*These are planned endpoint groups. Refer to the actual backend route files for implemented endpoints and supported HTTP methods.*
+- Password hashing.
+- JWT-based authentication.
+- Backend authorization checks.
+- Input validation.
+- Secure environment variable management.
+- API security middleware.
+- Separate admin and user account storage.
+- Protected administrative operations.
 
----
-
-## 🗄️ Database Structure
-
-IndiaHelpDesk uses MongoDB Atlas for data storage.
-
-The planned database collections include:
-
-| Collection | Description |
-|---|---|
-| `users` | Normal registered users |
-| `admins` | Administrative accounts |
-| `services` | Government service information |
-| `schemes` | Government welfare schemes |
-| `categories` | Service and scheme categories |
-| `officialsources` | Official government source references |
-| `bookmarks` | User-saved services and schemes |
-| `feedback` | User feedback |
-| `adminlogs` | Administrative activity records |
-
-Additional collections may be used for AI conversations and knowledge retrieval.
+Public registration must never grant administrator privileges.
 
 ---
 
-## 🤖 AI Assistant – How It Works
+## 🌍 Multilingual Experience
 
-The AI assistant is designed around a Retrieval-Augmented Generation (RAG) architecture.
+The platform is designed to make government information more accessible through regional languages.
 
-```text
-User Question
-      │
-      ▼
-Language & Intent Detection
-      │
-      ▼
-Knowledge Base Retrieval
-      │
-      ▼
-Relevant Services & Schemes
-      │
-      ▼
-AI Response Generation
-      │
-      ▼
-Answer with Source References
-```
+Supported languages:
 
-The objective is to generate useful, context-aware responses based on available government service and scheme information.
+- English.
+- ગુજરાતી.
+- हिन्दी.
+- मराठी.
 
-The assistant should prioritize published and verified information, clearly identify unverified content, and avoid inventing eligibility requirements, application deadlines, fees, or official links.
+The selected language is intended to apply consistently to navigation, forms, service and scheme information, AI responses and administrative interfaces wherever localized content is available.
 
 ---
 
-## 🎯 Main Categories
+## 🛡️ Information Accuracy & Official Sources
 
-IndiaHelpDesk is designed to organize government information into categories such as:
+Government rules, eligibility requirements, fees, deadlines and application procedures may change.
 
-1. Aadhaar & Identity
-2. Certificates
-3. Agriculture
-4. Education & Scholarships
-5. Health
-6. Women & Children
-7. Senior Citizens
-8. Disability Welfare
-9. Employment & Government Jobs
-10. Business & Finance
-11. Housing
-12. Land & Property
-13. Transport
-14. Food & Ration
-15. Social Welfare
+IndiaHelpDesk aims to provide organized guidance using official government resources.
+
+Users should:
+- Check the linked official government portal before applying.
+- Confirm the latest eligibility requirements.
+- Verify applicable fees and deadlines.
+- Follow the instructions of the relevant government department.
+
+IndiaHelpDesk does not guarantee application approval, eligibility or the accuracy of information that has not been independently verified.
 
 ---
 
-## 🔒 Information Reliability & Privacy
+## 🚀 Future Improvements
 
-Government information can change over time. IndiaHelpDesk aims to maintain reliable information through:
+Potential development areas include:
 
-- Official government source references.
-- Manual source verification.
-- Content verification status.
-- Last verified dates where available.
-- Clear identification of unverified information.
-- Secure authentication and access controls.
-
-Users should always confirm important requirements and current application details through the relevant official government portal before applying.
-
-IndiaHelpDesk does not request unnecessary sensitive information and does not submit government applications on behalf of users.
-
----
-
-## 🚀 Future Roadmap
-
-- [ ] Expand government service coverage across all Indian states.
-- [ ] Expand the government scheme database.
-- [ ] Improve multilingual AI assistance.
-- [ ] Add advanced service and scheme recommendations.
-- [ ] Add document checklist generation.
-- [ ] Add government application deadline notifications.
-- [ ] Improve AI answer accuracy and source citations.
-- [ ] Add more regional Indian languages.
-- [ ] Improve accessibility for users with disabilities.
-- [ ] Introduce user feedback and content improvement workflows.
+- Expanded verified government service coverage.
+- Improved multilingual semantic search.
+- More advanced AI-based service recommendations.
+- Document readiness assistance.
+- Enhanced scheme comparison.
+- Application tracking tools.
+- Government service update notifications.
+- Improved accessibility.
+- Progressive Web App (PWA) support.
+- Expanded voice accessibility.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, suggestions, and feedback are welcome.
-
-To contribute:
+Contributions and suggestions are welcome.
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Make your changes.
-4. Test your implementation.
+3. Implement your changes.
+4. Test your changes.
 5. Submit a pull request with a clear description.
 
-Please ensure government-related information is supported by reliable official sources before contributing it to the platform.
-
----
-
-## 📌 Project Status
-
-**Development Status:** Active Development
-
-IndiaHelpDesk is being developed to make Indian government information easier to discover and understand. Features and supported services may evolve as development and verification progress.
+Please avoid committing credentials, private user information or unrelated generated files.
 
 ---
 
 ## 📄 License
 
-This project is distributed under the license specified in the repository. If no license has been added yet, choose and add an appropriate license before allowing reuse and redistribution.
+No license has been specified in this repository documentation.
+
+Unless a license is added to the repository, do not assume that the code is available for unrestricted reuse, redistribution or modification.
 
 ---
 
-## 💡 Vision
+## 👨‍💻 Project
 
-**IndiaHelpDesk – Making Government Services Simple, Accessible, and Understandable for Everyone.**
+**IndiaHelpDesk – Your Services, Simplified**
 
-Built with ❤️ to simplify access to government information across India.
+GitHub Repository:
 
-**Disclaimer:** IndiaHelpDesk is an independent citizen-support and information platform. It is not an official government website or government-authorized application portal.
+https://github.com/suhaniparmar511/IndiaHelpDesk
+
+---
+
+<p align="center">
+  <strong>Making Government Information Easier to Discover and Understand.</strong>
+  <br/>
+  Built with ❤️ to simplify access to public services in India.
+</p>
