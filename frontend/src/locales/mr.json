@@ -15,7 +15,7 @@
     "allIndia": "संपूर्ण भारत"
   },
   "nav": {
-    "tagline": "सरकारी सेवा. आता सोप्या स्वरूपात.",
+    "tagline": "तुमच्या सेवा, सोप्या",
     "home": "मुख्यपृष्ठ",
     "services": "सेवा पहा",
     "schemes": "योजना",
@@ -202,7 +202,14 @@
     "applyOfficial": "अधिकृत वेबसाइटवर अर्ज करा",
     "trackStatus": "अर्जाची स्थिती ट्रॅक करा",
     "importantNotes": "महत्त्वाच्या सूचना",
-    "translationPendingNotice": "तुमच्या निवडलेल्या भाषेतील या सेवेचे संपूर्ण भाषांतर सध्या पुनरावलोकनाखाली आहे. खाली पडताळलेला तपशील दिला आहे."
+    "translationPendingNotice": "तुमच्या निवडलेल्या भाषेतील या सेवेचे संपूर्ण भाषांतर सध्या पुनरावलोकनाखाली आहे. खाली पडताळलेला तपशील दिला आहे.",
+    "stepProgress": "टप्पा {current} / {total}",
+    "previousStep": "मागील टप्पा",
+    "nextStep": "पुढील टप्पा",
+    "mandatory": "अनिवार्य",
+    "optionalBadge": "पर्यायी",
+    "pendingReview": "पुनरावलोकन प्रलंबित",
+    "applicableRegion": "लागू क्षेत्र"
   },
   "schemes": {
     "title": "सरकारी योजना",
@@ -232,6 +239,9 @@
     "visitOfficialPortal": "अधिकृत पोर्टलला भेट द्या",
     "relatedSchemes": "संबंधित योजना",
     "loading": "योजनेचा तपशील लोड होत आहे...",
+    "notFoundTitle": "योजना सापडली नाही",
+    "notFoundDesc": "ही योजना अप्रकाशित केली गेली असावी किंवा हलवली गेली असावी.",
+    "browseAll": "सर्व योजना पहा",
     "audiences": {
       "Students": "विद्यार्थी",
       "Farmers": "शेतकरी",
@@ -321,40 +331,100 @@
     "ageLabel": "वयोगट",
     "selectAge": "वयोगट निवडा",
     "ageOptions": [
-      { "value": "Under 18", "label": "१८ वर्षांखालील" },
-      { "value": "18-25", "label": "१८ – २५ वर्षे" },
-      { "value": "26-45", "label": "२६ – ४५ वर्षे" },
-      { "value": "46-59", "label": "४६ – ५९ वर्षे" },
-      { "value": "60+", "label": "६० वर्षे आणि त्यावरील" }
+      {
+        "value": "Under 18",
+        "label": "१८ वर्षांखालील"
+      },
+      {
+        "value": "18-25",
+        "label": "१८ – २५ वर्षे"
+      },
+      {
+        "value": "26-45",
+        "label": "२६ – ४५ वर्षे"
+      },
+      {
+        "value": "46-59",
+        "label": "४६ – ५९ वर्षे"
+      },
+      {
+        "value": "60+",
+        "label": "६० वर्षे आणि त्यावरील"
+      }
     ],
     "step2Title": "व्यवसाय आणि शिक्षण",
     "occLabel": "प्राथमिक भूमिका / व्यवसाय",
     "selectOcc": "व्यवसाय निवडा",
     "occOptions": [
-      { "value": "Student", "label": "विद्यार्थी" },
-      { "value": "Farmer", "label": "शेतकरी" },
-      { "value": "Salaried / Employee", "label": "पगारदार / कर्मचारी" },
-      { "value": "Business Owner", "label": "व्यवसाय मालक / उद्योजक" },
-      { "value": "Unemployed / Jobseeker", "label": "नोकरी शोधणारा" },
-      { "value": "Senior Citizen", "label": "निवृत्त / ज्येष्ठ नागरिक" }
+      {
+        "value": "Student",
+        "label": "विद्यार्थी"
+      },
+      {
+        "value": "Farmer",
+        "label": "शेतकरी"
+      },
+      {
+        "value": "Salaried / Employee",
+        "label": "पगारदार / कर्मचारी"
+      },
+      {
+        "value": "Business Owner",
+        "label": "व्यवसाय मालक / उद्योजक"
+      },
+      {
+        "value": "Unemployed / Jobseeker",
+        "label": "नोकरी शोधणारा"
+      },
+      {
+        "value": "Senior Citizen",
+        "label": "निवृत्त / ज्येष्ठ नागरिक"
+      }
     ],
     "eduLabel": "शिक्षण पातळी",
     "selectEdu": "शिक्षण पातळी निवडा",
     "eduOptions": [
-      { "value": "School", "label": "शालेय (प्राथमिक / माध्यमिक)" },
-      { "value": "Diploma / ITI", "label": "डिप्लोमा / आयटीआय" },
-      { "value": "Undergraduate", "label": "पदवीधर" },
-      { "value": "Postgraduate", "label": "पदव्युत्तर" },
-      { "value": "Other", "label": "इतर" }
+      {
+        "value": "School",
+        "label": "शालेय (प्राथमिक / माध्यमिक)"
+      },
+      {
+        "value": "Diploma / ITI",
+        "label": "डिप्लोमा / आयटीआय"
+      },
+      {
+        "value": "Undergraduate",
+        "label": "पदवीधर"
+      },
+      {
+        "value": "Postgraduate",
+        "label": "पदव्युत्तर"
+      },
+      {
+        "value": "Other",
+        "label": "इतर"
+      }
     ],
     "step3Title": "कौटुंबिक उत्पन्न आणि अपेक्षित लाभ",
     "incomeLabel": "वार्षिक कौटुंबिक उत्पन्न श्रेणी",
     "selectIncome": "उत्पन्न श्रेणी निवडा",
     "incomeOptions": [
-      { "value": "Up to ₹1.5 Lakh", "label": "₹१.५ लाखापर्यंत" },
-      { "value": "₹1.5 – ₹3 Lakh", "label": "₹१.५ – ₹३ लाख" },
-      { "value": "₹3 – ₹6 Lakh", "label": "₹३ – ₹६ लाख" },
-      { "value": "Above ₹6 Lakh", "label": "₹६ लाखांपेक्षा जास्त" }
+      {
+        "value": "Up to ₹1.5 Lakh",
+        "label": "₹१.५ लाखापर्यंत"
+      },
+      {
+        "value": "₹1.5 – ₹3 Lakh",
+        "label": "₹१.५ – ₹३ लाख"
+      },
+      {
+        "value": "₹3 – ₹6 Lakh",
+        "label": "₹३ – ₹६ लाख"
+      },
+      {
+        "value": "Above ₹6 Lakh",
+        "label": "₹६ लाखांपेक्षा जास्त"
+      }
     ],
     "benefitLabel": "इच्छित योजना श्रेणी",
     "allCategoriesOption": "सर्व योजना श्रेण्या",
@@ -366,8 +436,13 @@
     "agePrefix": "वय:",
     "rolePrefix": "भूमिका:",
     "incomePrefix": "उत्पन्न:",
-    "verifyCriteria": "निकष तपासा →",
+    "verifyCriteria": "तपशील पहा",
     "nextStep": "पुढील टप्पा",
+    "findMatching": "जुळणाऱ्या योजना शोधा",
+    "editLabel": "बदला",
+    "potentialMatch": "संभाव्य जुळणी",
+    "noMatchesTitle": "कोणतीही जुळणारी योजना सापडली नाही",
+    "noMatchesDesc": "अधिक योजना पाहण्यासाठी तुमचे राज्य बदला किंवा सर्व योजना श्रेण्या निवडा.",
     "browseAllSchemes": "सर्व योजना पहा"
   },
   "checklist": {
@@ -526,7 +601,10 @@
     "cancelRecording": "रद्द करा",
     "recordingPreview": "तुमच्या रेकॉर्डिंगचे पूर्वावलोकन",
     "transcribing": "ऑडिओ अपलोड आणि ट्रान्सक्राइब होत आहे...",
-    "generatingAudio": "ऑडिओ तयार होत आहे..."
+    "generatingAudio": "ऑडिओ तयार होत आहे...",
+    "openingService": "{title} उघडत आहे...",
+    "openGuideNow": "आत्ता मार्गदर्शिका उघडा",
+    "suggestedServices": "संबंधित सरकारी सेवा"
   },
   "carousel": {
     "heading": "सरकारी सेवा पहा",
@@ -545,7 +623,9 @@
     "clearSearch": "शोध साफ करा",
     "typeService": "सेवा",
     "typeScheme": "योजना",
-    "typeCategory": "श्रेणी"
+    "typeCategory": "श्रेणी",
+    "suggestedServices": "सुचवलेल्या सेवा",
+    "relatedServices": "संबंधित सेवा"
   },
   "categoryDetail": {
     "publishedCount": "{count} प्रकाशित सेवा",

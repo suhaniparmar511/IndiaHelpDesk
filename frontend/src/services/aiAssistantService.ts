@@ -10,6 +10,24 @@ export interface AiSourceCitation {
   relatedTitle?: string;
 }
 
+export interface AiMatchedServiceDto {
+  id: string;
+  title: string;
+  slug: string;
+  type: "service" | "scheme";
+  confidence: number;
+  url: string;
+}
+
+export interface AiNavigationDto {
+  shouldNavigate: boolean;
+  url: string | null;
+  title: string | null;
+  type: "service" | "scheme" | null;
+  confidence: number;
+  reason: string;
+}
+
 export interface AiMessageDto {
   id: string;
   role: "user" | "assistant";
@@ -98,6 +116,10 @@ export const aiAssistantService = {
         conversationId: string | null;
         detectedLanguage: LanguageCode;
         intent: string;
+        recognizedQuestion?: string;
+        matchedService?: AiMatchedServiceDto | null;
+        suggestions?: AiMatchedServiceDto[];
+        navigation?: AiNavigationDto;
         message: AiMessageDto;
       }>
     >("/ai/chat", payload);

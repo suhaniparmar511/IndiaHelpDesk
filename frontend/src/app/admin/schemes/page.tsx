@@ -15,6 +15,7 @@ import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { useToast } from "@/contexts/ToastContext";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import {
   getApiErrorMessage,
@@ -98,22 +99,19 @@ export default function AdminSchemesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-[#292329]">
-            Manage Government Schemes
-          </h1>
-          <p className="mt-1 text-xs text-[#766B71]">
-            Add, edit, publish, archive, or remove Central and State welfare schemes.
-          </p>
-        </div>
-        <Link href="/admin/schemes/new">
-          <Button size="sm">
-            <Plus className="h-4 w-4" />
-            Add New Scheme
-          </Button>
-        </Link>
-      </div>
+      <AdminPageHeader
+        title="Manage Government Schemes"
+        description="Add, edit, publish, archive, or remove Central and State welfare schemes."
+        badge={<Badge variant="default">{pagination.total} total</Badge>}
+        actions={
+          <Link href="/admin/schemes/new">
+            <Button size="sm">
+              <Plus className="h-4 w-4" />
+              Add New Scheme
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Filters */}
       <Card className="p-4">
@@ -250,8 +248,9 @@ export default function AdminSchemesPage() {
                     scheme.category && typeof scheme.category === "object"
                       ? scheme.category.name.en
                       : "Uncategorized";
-                  const hasHi = Boolean(scheme.name.hi.trim());
-                  const hasGu = Boolean(scheme.name.gu.trim());
+                  const hasHi = Boolean(scheme.name.hi?.trim());
+                  const hasGu = Boolean(scheme.name.gu?.trim());
+                  const hasMr = Boolean(scheme.name.mr?.trim());
 
                   return (
                     <tr key={scheme.id} className="hover:bg-[#F8F5F6]/50">
@@ -272,6 +271,7 @@ export default function AdminSchemesPage() {
                           <Badge variant="success">EN</Badge>
                           <Badge variant={hasHi ? "success" : "warning"}>HI</Badge>
                           <Badge variant={hasGu ? "success" : "warning"}>GU</Badge>
+                          <Badge variant={hasMr ? "success" : "warning"}>MR</Badge>
                         </div>
                       </td>
                       <td className="px-4 py-3.5">

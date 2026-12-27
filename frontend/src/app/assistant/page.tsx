@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AssistantPage() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
       <Suspense
         fallback={
           <div className="py-12 text-sm text-[#766B71]">

@@ -15,6 +15,7 @@ import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { useToast } from "@/contexts/ToastContext";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import {
   getApiErrorMessage,
@@ -76,22 +77,19 @@ export default function AdminGuidesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-[#292329]">
-            Service Guides
-          </h1>
-          <p className="mt-1 text-xs text-[#766B71]">
-            Manage step-by-step multilingual guides, common mistakes, and FAQs linked to services.
-          </p>
-        </div>
-        <Link href="/admin/guides/new">
-          <Button size="sm">
-            <Plus className="h-4 w-4" />
-            Create Guide
-          </Button>
-        </Link>
-      </div>
+      <AdminPageHeader
+        title="Service Guides"
+        description="Manage step-by-step multilingual guides, common mistakes, and FAQs linked to services."
+        badge={<Badge variant="default">{pagination.total} total</Badge>}
+        actions={
+          <Link href="/admin/guides/new">
+            <Button size="sm">
+              <Plus className="h-4 w-4" />
+              Create Guide
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Filters */}
       <Card className="p-4">
@@ -193,8 +191,9 @@ export default function AdminGuidesPage() {
                     guide.service && typeof guide.service === "object"
                       ? guide.service.title?.en || guide.service.slug
                       : "Assigned Service";
-                  const hasHi = Boolean(guide.title.hi.trim());
-                  const hasGu = Boolean(guide.title.gu.trim());
+                  const hasHi = Boolean(guide.title.hi?.trim());
+                  const hasGu = Boolean(guide.title.gu?.trim());
+                  const hasMr = Boolean(guide.title.mr?.trim());
 
                   return (
                     <tr key={guide.id} className="hover:bg-[#F8F5F6]/50">
@@ -214,6 +213,7 @@ export default function AdminGuidesPage() {
                           <Badge variant="success">EN</Badge>
                           <Badge variant={hasHi ? "success" : "warning"}>HI</Badge>
                           <Badge variant={hasGu ? "success" : "warning"}>GU</Badge>
+                          <Badge variant={hasMr ? "success" : "warning"}>MR</Badge>
                           <span className="ml-1 text-xs text-[#766B71]">
                             {guide.faqs?.length ?? 0} FAQ
                             {(guide.faqs?.length ?? 0) === 1 ? "" : "s"}

@@ -109,6 +109,7 @@ export interface SearchSuggestionItem {
   type: "service" | "scheme" | "category";
   category: string;
   url: string;
+  matchType?: "exact" | "intent" | "fuzzy" | "related";
 }
 
 interface ApiEnvelope<T> {

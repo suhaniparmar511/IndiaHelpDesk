@@ -206,7 +206,7 @@ export function AuthModal() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={handleClose}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#292329]/50 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-[#292329]/50 p-3 backdrop-blur-md sm:items-center sm:p-4"
           role="presentation"
         >
           <motion.div
@@ -220,7 +220,7 @@ export function AuthModal() {
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto w-full max-w-[440px] rounded-2xl border border-[#EADFE3] bg-white p-6 shadow-2xl sm:p-8"
+            className="relative my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-[440px] overflow-y-auto rounded-2xl border border-[#EADFE3] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:p-8"
           >
             {/* Close Button */}
             <button

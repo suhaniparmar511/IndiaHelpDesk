@@ -15,7 +15,7 @@
     "allIndia": "संपूर्ण भारत"
   },
   "nav": {
-    "tagline": "सरकारी सेवाएँ। अब सरल।",
+    "tagline": "आपकी सेवाएँ, सरल",
     "home": "होम",
     "services": "सेवाएँ खोजें",
     "schemes": "योजनाएँ",
@@ -202,7 +202,14 @@
     "applyOfficial": "आधिकारिक वेबसाइट पर आवेदन करें",
     "trackStatus": "आवेदन स्थिति ट्रैक करें",
     "importantNotes": "महत्वपूर्ण सूचनाएँ",
-    "translationPendingNotice": "आपकी चयनित भाषा में इस सेवा का पूर्ण अनुवाद समीक्षाधीन है। नीचे सत्यापित विवरण दिखाया गया है।"
+    "translationPendingNotice": "आपकी चयनित भाषा में इस सेवा का पूर्ण अनुवाद समीक्षाधीन है। नीचे सत्यापित विवरण दिखाया गया है।",
+    "stepProgress": "चरण {current} / {total}",
+    "previousStep": "पिछला चरण",
+    "nextStep": "अगला चरण",
+    "mandatory": "अनिवार्य",
+    "optionalBadge": "वैकल्पिक",
+    "pendingReview": "समीक्षाधीन",
+    "applicableRegion": "लागू क्षेत्र"
   },
   "schemes": {
     "title": "सरकारी योजनाएँ",
@@ -232,6 +239,9 @@
     "visitOfficialPortal": "आधिकारिक पोर्टल पर जाएं",
     "relatedSchemes": "संबंधित योजनाएँ",
     "loading": "योजना विवरण लोड हो रहा है...",
+    "notFoundTitle": "योजना नहीं मिली",
+    "notFoundDesc": "यह योजना अप्रकाशित या स्थानांतरित हो सकती है।",
+    "browseAll": "सभी योजनाएँ देखें",
     "audiences": {
       "Students": "छात्र",
       "Farmers": "किसान",
@@ -289,6 +299,11 @@
     "guidanceLabel": "मार्गदर्शन सहायक",
     "fallbackNotice": "लाइव एआई RAG बैकएंड अभी जुड़ा नहीं है। आपकी खोज से मेल खाने वाली सत्यापित सेवा मार्गदर्शिकाएँ नीचे दी गई हैं।",
     "officialRefs": "आधिकारिक संदर्भ:",
+    "sourcesLabel": "स्रोत एवं संदर्भ",
+    "conversations": "सहेजी गई बातचीत",
+    "suggestedLabel": "सुझाए गए प्रश्न",
+    "illustrationTitle": "बहुभाषी एआई सेवा सहायक",
+    "illustrationCaption": "English, हिन्दी, ગુજરાતી या मराठी में पूछें और सत्यापित जानकारी पर आधारित उत्तर पाएं।",
     "viewGuidePrefix": "मार्गदर्शिका देखें:",
     "helpfulToast": "प्रतिक्रिया दर्ज की गई। धन्यवाद!",
     "improveToast": "सुधार के लिए सुझाव दर्ज किया गया।",
@@ -316,40 +331,100 @@
     "ageLabel": "आयु वर्ग",
     "selectAge": "आयु वर्ग चुनें",
     "ageOptions": [
-      { "value": "Under 18", "label": "18 वर्ष से कम" },
-      { "value": "18-25", "label": "18 – 25 वर्ष" },
-      { "value": "26-45", "label": "26 – 45 वर्ष" },
-      { "value": "46-59", "label": "46 – 59 वर्ष" },
-      { "value": "60+", "label": "60 वर्ष और अधिक" }
+      {
+        "value": "Under 18",
+        "label": "18 वर्ष से कम"
+      },
+      {
+        "value": "18-25",
+        "label": "18 – 25 वर्ष"
+      },
+      {
+        "value": "26-45",
+        "label": "26 – 45 वर्ष"
+      },
+      {
+        "value": "46-59",
+        "label": "46 – 59 वर्ष"
+      },
+      {
+        "value": "60+",
+        "label": "60 वर्ष और अधिक"
+      }
     ],
     "step2Title": "व्यवसाय और शिक्षा",
     "occLabel": "मुख्य भूमिका / व्यवसाय",
     "selectOcc": "व्यवसाय चुनें",
     "occOptions": [
-      { "value": "Student", "label": "छात्र" },
-      { "value": "Farmer", "label": "किसान" },
-      { "value": "Salaried / Employee", "label": "वेतनभोगी / कर्मचारी" },
-      { "value": "Business Owner", "label": "व्यवसायी / उद्यमी" },
-      { "value": "Unemployed / Jobseeker", "label": "रोज़गार खोजने वाले" },
-      { "value": "Senior Citizen", "label": "सेवानिवृत्त / वरिष्ठ नागरिक" }
+      {
+        "value": "Student",
+        "label": "छात्र"
+      },
+      {
+        "value": "Farmer",
+        "label": "किसान"
+      },
+      {
+        "value": "Salaried / Employee",
+        "label": "वेतनभोगी / कर्मचारी"
+      },
+      {
+        "value": "Business Owner",
+        "label": "व्यवसायी / उद्यमी"
+      },
+      {
+        "value": "Unemployed / Jobseeker",
+        "label": "रोज़गार खोजने वाले"
+      },
+      {
+        "value": "Senior Citizen",
+        "label": "सेवानिवृत्त / वरिष्ठ नागरिक"
+      }
     ],
     "eduLabel": "शैक्षणिक स्तर",
     "selectEdu": "शिक्षा स्तर चुनें",
     "eduOptions": [
-      { "value": "School", "label": "स्कूल (प्राथमिक / माध्यमिक)" },
-      { "value": "Diploma / ITI", "label": "डिप्लोमा / आईटीआई" },
-      { "value": "Undergraduate", "label": "स्नातक (UG)" },
-      { "value": "Postgraduate", "label": "स्नातकोत्तर (PG)" },
-      { "value": "Other", "label": "अन्य" }
+      {
+        "value": "School",
+        "label": "स्कूल (प्राथमिक / माध्यमिक)"
+      },
+      {
+        "value": "Diploma / ITI",
+        "label": "डिप्लोमा / आईटीआई"
+      },
+      {
+        "value": "Undergraduate",
+        "label": "स्नातक (UG)"
+      },
+      {
+        "value": "Postgraduate",
+        "label": "स्नातकोत्तर (PG)"
+      },
+      {
+        "value": "Other",
+        "label": "अन्य"
+      }
     ],
     "step3Title": "पारिवारिक आय और वांछित लाभ",
     "incomeLabel": "वार्षिक पारिवारिक आय सीमा",
     "selectIncome": "आय सीमा चुनें",
     "incomeOptions": [
-      { "value": "Up to ₹1.5 Lakh", "label": "₹1.5 लाख तक" },
-      { "value": "₹1.5 – ₹3 Lakh", "label": "₹1.5 – ₹3 लाख" },
-      { "value": "₹3 – ₹6 Lakh", "label": "₹3 – ₹6 लाख" },
-      { "value": "Above ₹6 Lakh", "label": "₹6 लाख से अधिक" }
+      {
+        "value": "Up to ₹1.5 Lakh",
+        "label": "₹1.5 लाख तक"
+      },
+      {
+        "value": "₹1.5 – ₹3 Lakh",
+        "label": "₹1.5 – ₹3 लाख"
+      },
+      {
+        "value": "₹3 – ₹6 Lakh",
+        "label": "₹3 – ₹6 लाख"
+      },
+      {
+        "value": "Above ₹6 Lakh",
+        "label": "₹6 लाख से अधिक"
+      }
     ],
     "benefitLabel": "वांछित योजना श्रेणी",
     "allCategoriesOption": "सभी योजना श्रेणियाँ",
@@ -361,8 +436,13 @@
     "agePrefix": "आयु:",
     "rolePrefix": "भूमिका:",
     "incomePrefix": "आय:",
-    "verifyCriteria": "मानदंड जांचें →",
+    "verifyCriteria": "विवरण देखें",
     "nextStep": "अगला चरण",
+    "findMatching": "मेल खाने वाली योजनाएँ खोजें",
+    "editLabel": "बदलें",
+    "potentialMatch": "संभावित मिलान",
+    "noMatchesTitle": "कोई मेल खाने वाली योजना नहीं मिली",
+    "noMatchesDesc": "अधिक योजनाएँ देखने के लिए अपना राज्य बदलें या सभी योजना श्रेणियाँ चुनें।",
     "browseAllSchemes": "सभी योजनाएँ देखें"
   },
   "checklist": {
@@ -521,7 +601,10 @@
     "cancelRecording": "रद्द करें",
     "recordingPreview": "आपकी रिकॉर्डिंग पूर्वावलोकन",
     "transcribing": "ऑडियो अपलोड और ट्रांसक्राइब हो रहा है...",
-    "generatingAudio": "ऑडियो तैयार हो रहा है..."
+    "generatingAudio": "ऑडियो तैयार हो रहा है...",
+    "openingService": "{title} खोला जा रहा है...",
+    "openGuideNow": "अभी गाइड खोलें",
+    "suggestedServices": "मिलती-जुलती सरकारी सेवाएँ"
   },
   "carousel": {
     "heading": "सरकारी सेवाएँ देखें",
@@ -540,7 +623,9 @@
     "clearSearch": "खोज साफ करें",
     "typeService": "सेवा",
     "typeScheme": "योजना",
-    "typeCategory": "श्रेणी"
+    "typeCategory": "श्रेणी",
+    "suggestedServices": "सुझाई गई सेवाएँ",
+    "relatedServices": "संबंधित सेवाएँ"
   },
   "categoryDetail": {
     "publishedCount": "{count} प्रकाशित सेवाएँ",

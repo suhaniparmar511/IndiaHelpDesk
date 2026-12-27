@@ -97,7 +97,7 @@ async function generateWithLlm({
     )}/ai/v1/chat/completions`;
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
+    const timeout = setTimeout(() => controller.abort(), 9000);
 
     try {
       const res = await fetch(endpoint, {

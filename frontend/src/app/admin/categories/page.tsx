@@ -17,6 +17,7 @@ import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { useToast } from "@/contexts/ToastContext";
 import { LanguageTabs } from "@/components/admin/LanguageTabs";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import {
   getApiErrorMessage,
@@ -176,20 +177,17 @@ export default function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-[#292329]">
-            Manage Categories
-          </h1>
-          <p className="mt-1 text-xs text-[#766B71]">
-            Organize multilingual categories, display order, icons, and linked content counts.
-          </p>
-        </div>
-        <Button size="sm" onClick={openCreateModal}>
-          <Plus className="h-4 w-4" />
-          Add Category
-        </Button>
-      </div>
+      <AdminPageHeader
+        title="Manage Categories"
+        description="Organize multilingual categories, display order, icons, and linked content counts."
+        badge={<Badge variant="default">{categories.length} categories</Badge>}
+        actions={
+          <Button size="sm" onClick={openCreateModal}>
+            <Plus className="h-4 w-4" />
+            Add Category
+          </Button>
+        }
+      />
 
       {categoriesQuery.isError && (
         <Card className="border-red-200 bg-red-50/70 p-4">
@@ -264,7 +262,8 @@ export default function AdminCategoriesPage() {
                     </span>
                     <span className="rounded-md bg-[#F8F5F6] px-2 py-0.5">
                       HI: {cat.name.hi ? "Yes" : "Missing"} · GU:{" "}
-                      {cat.name.gu ? "Yes" : "Missing"}
+                      {cat.name.gu ? "Yes" : "Missing"} · MR:{" "}
+                      {cat.name.mr ? "Yes" : "Missing"}
                     </span>
                   </div>
                 </div>

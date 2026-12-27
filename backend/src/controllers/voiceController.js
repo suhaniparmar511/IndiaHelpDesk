@@ -1,3 +1,4 @@
+const AppError = require("../utils/AppError");
 const voiceService = require("../services/voiceService");
 const { AI_SUPPORTED_LANGUAGES } = require("../constants");
 const asyncHandler = require("../utils/asyncHandler");
@@ -32,6 +33,10 @@ const transcribe = asyncHandler(async (req, res) => {
     audioBase64: req.body?.audioBase64,
     language,
   });
+
+  if (!result || !String(result.transcript || "").trim()) {
+    throw new AppError("No speech detected. Please try again.", 422);
+  }
 
   return res.status(200).json({
     success: true,

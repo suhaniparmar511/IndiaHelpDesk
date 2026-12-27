@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
+  CheckCircle2,
   ExternalLink,
   Filter,
   Search,
@@ -35,7 +35,6 @@ function FilterControls({
   onSelectGovLevel,
   onSelectState,
   onSelectLanguage,
-  onReset,
 }: {
   selectedCategory: string;
   selectedGovLevel: string;
@@ -45,7 +44,6 @@ function FilterControls({
   onSelectGovLevel: (level: string) => void;
   onSelectState: (state: string) => void;
   onSelectLanguage: (lang: LanguageCode | "all") => void;
-  onReset: () => void;
 }) {
   const { language, t } = useLanguage();
   const { data: localizedCategories = [] } = usePublicCategories(language);
@@ -165,12 +163,9 @@ function FilterControls({
           <option value="en">English</option>
           <option value="hi">हिन्दी (Hindi)</option>
           <option value="gu">ગુજરાતી (Gujarati)</option>
+          <option value="mr">मराठी (Marathi)</option>
         </select>
       </div>
-
-      <Button variant="outline" size="sm" onClick={onReset} className="w-full">
-        {t("services.resetFilters")}
-      </Button>
     </div>
   );
 }
@@ -238,36 +233,49 @@ export function ServicesDirectoryClient() {
         <DisclaimerBanner compact />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <aside className="hidden lg:col-span-3 lg:block">
-          <Card className="sticky top-24 p-5">
-            <div className="mb-4 flex items-center gap-2 font-heading text-sm font-semibold text-[#292329]">
+      <div className="grid items-start gap-8 lg:grid-cols-12">
+        <aside className="hidden lg:col-span-3 lg:block lg:sticky lg:top-24">
+          <Card className="flex max-h-[calc(100vh-7.5rem)] flex-col overflow-hidden p-0">
+            <div className="flex shrink-0 items-center gap-2 border-b border-[#EADFE3] bg-white px-5 py-4 font-heading text-sm font-semibold text-[#292329]">
               <Filter className="h-4 w-4 text-[#643143]" />
               {t("services.filterTitle")}
             </div>
-            <FilterControls
-              selectedCategory={selectedCategory}
-              selectedGovLevel={selectedGovLevel}
-              selectedState={selectedState}
-              selectedLanguage={selectedLanguage}
-              onSelectCategory={(cat) => {
-                setSelectedCategory(cat);
-                setPage(1);
-              }}
-              onSelectGovLevel={(level) => {
-                setSelectedGovLevel(level);
-                setPage(1);
-              }}
-              onSelectState={(state) => {
-                setSelectedState(state);
-                setPage(1);
-              }}
-              onSelectLanguage={(lang) => {
-                setSelectedLanguage(lang);
-                setPage(1);
-              }}
-              onReset={resetFilters}
-            />
+
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+              <FilterControls
+                selectedCategory={selectedCategory}
+                selectedGovLevel={selectedGovLevel}
+                selectedState={selectedState}
+                selectedLanguage={selectedLanguage}
+                onSelectCategory={(cat) => {
+                  setSelectedCategory(cat);
+                  setPage(1);
+                }}
+                onSelectGovLevel={(level) => {
+                  setSelectedGovLevel(level);
+                  setPage(1);
+                }}
+                onSelectState={(state) => {
+                  setSelectedState(state);
+                  setPage(1);
+                }}
+                onSelectLanguage={(lang) => {
+                  setSelectedLanguage(lang);
+                  setPage(1);
+                }}
+              />
+            </div>
+
+            <div className="shrink-0 border-t border-[#EADFE3] bg-white px-5 py-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={resetFilters}
+                className="w-full"
+              >
+                {t("services.resetFilters")}
+              </Button>
+            </div>
           </Card>
         </aside>
 
@@ -312,8 +320,8 @@ export function ServicesDirectoryClient() {
           </div>
 
           {mobileFilterOpen && (
-            <Card className="mt-4 p-5 lg:hidden">
-              <div className="mb-4 flex items-center justify-between">
+            <Card className="mt-4 flex max-h-[70vh] flex-col overflow-hidden p-0 lg:hidden">
+              <div className="flex shrink-0 items-center justify-between border-b border-[#EADFE3] px-5 py-3.5">
                 <span className="font-heading text-sm font-semibold">
                   {t("services.filtersBtn")}
                 </span>
@@ -321,33 +329,45 @@ export function ServicesDirectoryClient() {
                   type="button"
                   onClick={() => setMobileFilterOpen(false)}
                   aria-label={t("nav.closeMenu")}
+                  className="rounded-lg p-1 text-[#766B71] hover:bg-[#F8F5F6] hover:text-[#643143]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <FilterControls
-                selectedCategory={selectedCategory}
-                selectedGovLevel={selectedGovLevel}
-                selectedState={selectedState}
-                selectedLanguage={selectedLanguage}
-                onSelectCategory={(cat) => {
-                  setSelectedCategory(cat);
-                  setPage(1);
-                }}
-                onSelectGovLevel={(level) => {
-                  setSelectedGovLevel(level);
-                  setPage(1);
-                }}
-                onSelectState={(state) => {
-                  setSelectedState(state);
-                  setPage(1);
-                }}
-                onSelectLanguage={(lang) => {
-                  setSelectedLanguage(lang);
-                  setPage(1);
-                }}
-                onReset={resetFilters}
-              />
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+                <FilterControls
+                  selectedCategory={selectedCategory}
+                  selectedGovLevel={selectedGovLevel}
+                  selectedState={selectedState}
+                  selectedLanguage={selectedLanguage}
+                  onSelectCategory={(cat) => {
+                    setSelectedCategory(cat);
+                    setPage(1);
+                  }}
+                  onSelectGovLevel={(level) => {
+                    setSelectedGovLevel(level);
+                    setPage(1);
+                  }}
+                  onSelectState={(state) => {
+                    setSelectedState(state);
+                    setPage(1);
+                  }}
+                  onSelectLanguage={(lang) => {
+                    setSelectedLanguage(lang);
+                    setPage(1);
+                  }}
+                />
+              </div>
+              <div className="shrink-0 border-t border-[#EADFE3] bg-white px-5 py-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="w-full"
+                >
+                  {t("services.resetFilters")}
+                </Button>
+              </div>
             </Card>
           )}
 
@@ -387,40 +407,50 @@ export function ServicesDirectoryClient() {
                 <Card
                   key={service.slug}
                   hover
-                  className="flex flex-col justify-between p-5"
+                  className="flex h-full flex-col justify-between p-5"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="default">{service.categoryName}</Badge>
                       <Badge variant="neutral">{service.state}</Badge>
+                      {service.verificationStatus === "Verified Reference" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3" />
+                          {t("serviceDetail.verifiedBadge")}
+                        </span>
+                      )}
                     </div>
-                    <h2 className="mt-3 font-heading text-lg font-semibold text-[#292329]">
+                    <h2 className="mt-3 line-clamp-2 font-heading text-lg font-semibold text-[#292329]">
                       {service.title}
                     </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#766B71]">
+                    <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-[#766B71]">
                       {service.shortDescription}
                     </p>
-                    <p className="mt-3 text-xs text-[#766B71]">
-                      {t("services.deptPrefix")} {service.department}
-                    </p>
+                    {service.department && (
+                      <p className="mt-3 line-clamp-1 text-xs text-[#766B71]">
+                        {t("services.deptPrefix")} {service.department}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#EADFE3] pt-4">
+                  <div className="mt-5 space-y-2.5 border-t border-[#EADFE3] pt-4">
                     <Link
                       href={`/services/${service.slug}`}
-                      className="inline-flex items-center gap-1 text-sm font-semibold text-[#643143] hover:underline"
+                      className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#643143] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#643546] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#643143] active:bg-[#522837]"
                     >
-                      {t("common.viewGuide")} <ArrowRight className="h-3.5 w-3.5" />
+                      {t("common.viewGuide")}
                     </Link>
-                    <a
-                      href={service.officialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#766B71] hover:text-[#643143]"
-                    >
-                      {t("common.officialPortal")}{" "}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                    {service.officialUrl && (
+                      <a
+                        href={service.officialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-full items-center justify-center gap-1 text-xs font-medium text-[#766B71] hover:text-[#643143]"
+                      >
+                        {t("common.officialPortal")}{" "}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
                   </div>
                 </Card>
               ))}

@@ -8,6 +8,7 @@ interface DeleteConfirmModalProps {
   open: boolean;
   title: string;
   description: string;
+  confirmLabel?: string;
   isDeleting?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -17,6 +18,7 @@ export function DeleteConfirmModal({
   open,
   title,
   description,
+  confirmLabel = "Delete",
   isDeleting = false,
   onCancel,
   onConfirm,
@@ -25,15 +27,15 @@ export function DeleteConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#292329]/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-modal-title"
     >
-      <Card className="w-full max-w-md p-6 shadow-xl">
+      <Card className="w-full max-w-md p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#C64747] ring-1 ring-red-100">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
@@ -43,7 +45,7 @@ export function DeleteConfirmModal({
               >
                 {title}
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#766B71]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#766B71]">
                 {description}
               </p>
             </div>
@@ -52,13 +54,13 @@ export function DeleteConfirmModal({
             type="button"
             onClick={onCancel}
             aria-label="Close dialog"
-            className="rounded-lg p-1 text-[#766B71] hover:bg-[#F8F5F6] hover:text-[#292329]"
+            className="rounded-lg p-1 text-[#766B71] hover:bg-[#F8F5F6] hover:text-[#292329] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-2">
+        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-[#EADFE3] pt-4">
           <Button
             variant="outline"
             size="sm"
@@ -71,9 +73,9 @@ export function DeleteConfirmModal({
             size="sm"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="border-red-600 bg-red-600 text-white hover:bg-red-700"
+            className="border-[#C64747] bg-[#C64747] text-white hover:bg-red-700"
           >
-            {isDeleting ? "Deleting..." : "Delete"}
+            {isDeleting ? "Deleting..." : confirmLabel}
           </Button>
         </div>
       </Card>

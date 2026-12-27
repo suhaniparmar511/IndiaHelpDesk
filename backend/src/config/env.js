@@ -25,6 +25,8 @@ const env = {
   voiceSttProvider: process.env.VOICE_STT_PROVIDER || "cloudflare",
   voiceTtsProvider: process.env.VOICE_TTS_PROVIDER || "browser",
   localSttUrl: process.env.LOCAL_STT_URL || "http://127.0.0.1:8001",
+  aiNavigationConfidenceThreshold:
+    Number(process.env.AI_NAVIGATION_CONFIDENCE_THRESHOLD) || 0.55,
 };
 
 module.exports = env;

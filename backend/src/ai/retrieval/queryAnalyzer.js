@@ -1,4 +1,8 @@
 const { ALL_LANGUAGE_CODES } = require("../../constants/languages");
+const {
+  normalizeToken,
+  INTENT_WORDS,
+} = require("../../services/smartSearchEngine");
 
 const GUJARATI_REGEX = /[\u0A80-\u0AFF]/;
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
@@ -85,8 +89,15 @@ function extractFiltersFromText(text) {
 }
 
 function detectIntent(text) {
-  const lower = String(text || "").toLowerCase();
+  const lower = String(text || "").trim().toLowerCase();
 
+  if (
+    /^(hi|hello|hey|namaste|namaskar|good morning|good afternoon|good evening|kem cho|કેમ છો|नमस्ते|नमस्कार)[!.\s]*$/i.test(
+      lower
+    )
+  ) {
+    return "greeting";
+  }
   if (/\b(compare|difference|vs|versus)\b|તફાવત|अंतर/.test(lower)) {
     return "compare_schemes";
   }
@@ -114,16 +125,50 @@ function normalizeKeyword(word) {
     "छात्रों": "छात्र",
     "महिलाओं": "महिला",
   };
-  return stemMap[word] || word;
+  const stemmed = stemMap[word] || word;
+  return normalizeToken(stemmed);
 }
 
-function extractKeywords(text) {
-  return String(text || "")
+function extractActionIntents(text) {
+  const tokens = String(text || "")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s-]/gu, " ")
     .split(/\s+/)
-    .map((w) => normalizeKeyword(w.trim()))
-    .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+    .filter(Boolean);
+  const intents = new Set();
+  for (const tok of tokens) {
+    for (const [intentKey, triggers] of Object.entries(INTENT_WORDS)) {
+      if (triggers.includes(tok)) {
+        intents.add(intentKey);
+      }
+    }
+  }
+  return Array.from(intents);
+}
+
+function extractKeywords(text) {
+  return Array.from(
+    new Set(
+      String(text || "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+        .split(/\s+/)
+        .map((w) => normalizeKeyword(w.trim()))
+        .filter((w) => w.length >= 2 && !STOPWORDS.has(w))
+    )
+  );
+}
+
+function detectActiveTopic(text) {
+  const lower = String(text || "").toLowerCase();
+  if (/aadha+r|uidai|आधार|આધાર/.test(lower)) return "aadhaar";
+  if (/\bpan\b|पैन|પાન|पॅन/.test(lower)) return "pan";
+  if (/driving|licence|license|\bdl\b|ड्राइविंग|લાઇસન્સ|લાયસન્સ/.test(lower)) return "driving_licence";
+  if (/passport|पासपोर्ट|પાસપોર્ટ/.test(lower)) return "passport";
+  if (/ration|राशन|રેશન/.test(lower)) return "ration";
+  if (/income certificate|आवक|આવક|उत्पन्न|आय प्रमाण/.test(lower)) return "income_certificate";
+  if (/scholarship|छात्रवृत्ति|શિષ્યવૃત્તિ|शिष्यवृत्ति/.test(lower)) return "scholarship";
+  return null;
 }
 
 function analyzeQuery(text, history = [], preferredLang = "en") {
@@ -135,6 +180,7 @@ function analyzeQuery(text, history = [], preferredLang = "en") {
   // Accumulate context filters across recent user messages so follow-ups don't repeat info
   let state = null;
   let beneficiaryGroup = null;
+  let activeTopic = null;
   const combinedHistoryKeywords = [];
 
   const userTurns = (history || [])
@@ -145,6 +191,8 @@ function analyzeQuery(text, history = [], preferredLang = "en") {
     const f = extractFiltersFromText(turn.content);
     if (f.state) state = f.state;
     if (f.beneficiaryGroup) beneficiaryGroup = f.beneficiaryGroup;
+    const t = detectActiveTopic(turn.content);
+    if (t) activeTopic = t;
     combinedHistoryKeywords.push(...extractKeywords(turn.content));
   }
 
@@ -154,7 +202,20 @@ function analyzeQuery(text, history = [], preferredLang = "en") {
     beneficiaryGroup = currentFilters.beneficiaryGroup;
   }
 
+  const currentTopic = detectActiveTopic(text);
+  if (currentTopic) activeTopic = currentTopic;
+
   const currentKeywords = extractKeywords(text);
+  const actionIntents = extractActionIntents(text);
+  // Keep Aadhaar context anchored when follow-up mentions missing/alternative docs (e.g. "I don't have voter ID")
+  if (
+    activeTopic === "aadhaar" &&
+    !currentKeywords.includes("aadhaar") &&
+    /(don'?t have|dont have|without|both|only have|other document|alternative|no document|family|hof)/i.test(text)
+  ) {
+    currentKeywords.unshift("aadhaar");
+  }
+
   const keywords = Array.from(
     new Set([...currentKeywords, ...combinedHistoryKeywords.slice(-4)])
   );
@@ -163,6 +224,8 @@ function analyzeQuery(text, history = [], preferredLang = "en") {
     rawQuery: text,
     language,
     intent,
+    actionIntents,
+    activeTopic,
     state,
     beneficiaryGroup,
     keywords,

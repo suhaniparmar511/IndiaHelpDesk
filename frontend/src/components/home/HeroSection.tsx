@@ -1,16 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Mic } from "lucide-react";
 import { IllustrationSlot } from "@/components/common/IllustrationSlot";
 import { SmartSearchBar } from "@/components/search/SmartSearchBar";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useVoiceModal } from "@/contexts/VoiceModalContext";
 
 export function HeroSection() {
   const router = useRouter();
   const { t, tRaw } = useLanguage();
-  const { openVoiceModal } = useVoiceModal();
   const suggestions = tRaw<string[]>("hero.suggestions") || [];
 
   return (
@@ -21,7 +18,7 @@ export function HeroSection() {
             {t("hero.eyebrow")}
           </span>
 
-          <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-[#292329] sm:text-5xl sm:leading-[1.14]">
+          <h1 className="mt-5 font-heading text-[clamp(1.85rem,4.5vw,3rem)] font-extrabold leading-[1.15] tracking-tight text-[#292329]">
             {t("hero.headline")}
           </h1>
 
@@ -31,26 +28,6 @@ export function HeroSection() {
 
           <div className="mt-8">
             <SmartSearchBar showButtonIcon size="lg" />
-          </div>
-
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={openVoiceModal}
-              className="group inline-flex w-full items-center gap-3.5 rounded-2xl border border-[#EADFE3] bg-[#F8F5F6] px-4 py-3 text-left transition-colors hover:border-[#643143]/50 hover:bg-white sm:w-auto cursor-pointer"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#643143] text-white shadow-xs transition-transform group-hover:scale-105">
-                <Mic className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block font-heading text-sm font-bold text-[#292329]">
-                  {t("voice.speakProblem")}
-                </span>
-                <span className="block text-xs text-[#766B71]">
-                  {t("voice.speakProblemSubtitle")}
-                </span>
-              </span>
-            </button>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">

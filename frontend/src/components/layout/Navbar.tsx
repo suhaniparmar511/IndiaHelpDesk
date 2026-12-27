@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, ChevronDown, LogIn, LogOut, Menu, Search, User, X } from "lucide-react";
+import { Bookmark, ChevronDown, LogOut, Menu, Search, User, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "@/components/common/Button";
 import { SmartSearchBar } from "@/components/search/SmartSearchBar";
@@ -21,6 +21,24 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
+  // Close mobile drawer on Escape and prevent background scroll while open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
+
   const navItems = [
     { label: t("nav.home"), href: "/" },
     { label: t("nav.services"), href: "/services" },
@@ -28,6 +46,11 @@ export function Navbar() {
     { label: t("nav.assistant"), href: "/assistant" },
     { label: t("nav.about"), href: "/about" },
   ];
+
+  const isNavActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#EADFE3] bg-white/95 backdrop-blur-sm">
@@ -39,18 +62,15 @@ export function Navbar() {
           className="hidden items-center gap-1 lg:flex"
         >
           {navItems.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+            const isActive = isNavActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-sm transition-colors duration-200 ${
                   isActive
-                    ? "bg-[#F8F5F6] text-[#643143]"
-                    : "text-[#292329] hover:bg-[#F8F5F6] hover:text-[#643143]"
+                    ? "bg-[#F5EDEF] font-semibold text-[#643143]"
+                    : "font-medium text-[#292329] hover:bg-[#F8F5F6] hover:text-[#643143]"
                 }`}
               >
                 {item.label}
@@ -118,12 +138,10 @@ export function Navbar() {
           ) : (
             <Button
               type="button"
-              variant="outline"
               size="sm"
-              className="whitespace-nowrap"
+              className="whitespace-nowrap rounded-lg bg-[#643143] px-4 font-semibold text-white transition-all duration-200 hover:bg-[#643546] hover:shadow-sm"
               onClick={() => openAuthModal("login")}
             >
-              <LogIn className="h-3.5 w-3.5" />
               {t("nav.getStarted")}
             </Button>
           )}
@@ -170,22 +188,19 @@ export function Navbar() {
       )}
 
       {mobileOpen && (
-        <div className="border-t border-[#EADFE3] bg-white px-4 py-4 lg:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#EADFE3] bg-white px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
             {navItems.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
+              const isActive = isNavActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-lg px-3.5 py-2.5 text-sm font-medium ${
+                  className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors duration-200 ${
                     isActive
-                      ? "bg-[#F8F5F6] text-[#643143]"
-                      : "text-[#292329] hover:bg-[#F8F5F6]"
+                      ? "bg-[#F5EDEF] font-semibold text-[#643143]"
+                      : "font-medium text-[#292329] hover:bg-[#F8F5F6]"
                   }`}
                 >
                   {item.label}
@@ -232,8 +247,7 @@ export function Navbar() {
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
-                  variant="outline"
-                  className="w-full"
+                  className="w-full bg-[#643143] font-semibold text-white hover:bg-[#643546]"
                   size="sm"
                   onClick={() => {
                     setMobileOpen(false);

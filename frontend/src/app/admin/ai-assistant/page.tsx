@@ -12,6 +12,7 @@ import {
 import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useToast } from "@/contexts/ToastContext";
 import {
   aiAssistantService,
@@ -81,7 +82,7 @@ export default function AdminAiAssistantPage() {
   const effectiveCfg: AiConfigDto = {
     enabled: draftConfig.enabled ?? serverCfg?.enabled ?? true,
     supportedLanguages: draftConfig.supportedLanguages ??
-      serverCfg?.supportedLanguages ?? ["en", "hi", "gu"],
+      serverCfg?.supportedLanguages ?? ["en", "hi", "gu", "mr"],
     responseLength:
       draftConfig.responseLength ?? serverCfg?.responseLength ?? "standard",
     retrievalLimit:
@@ -103,35 +104,36 @@ export default function AdminAiAssistantPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-[#292329]">
-            AI Assistant & Knowledge Base
-          </h1>
-          <p className="mt-1 text-xs text-[#766B71]">
-            Monitor RAG synchronization, trigger reindexing, configure retrieval settings, and review AI feedback.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={reindexMutation.isPending}
-            onClick={() => reindexMutation.mutate(true)}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Sync Pending
-          </Button>
-          <Button
-            size="sm"
-            disabled={reindexMutation.isPending}
-            onClick={() => reindexMutation.mutate(false)}
-          >
-            <Database className="h-3.5 w-3.5" />
-            {reindexMutation.isPending ? "Reindexing..." : "Reindex All Published"}
-          </Button>
-        </div>
-      </div>
+      <AdminPageHeader
+        title="AI Assistant & Knowledge Base"
+        description="Monitor RAG synchronization, trigger reindexing, configure retrieval settings, and review AI feedback."
+        badge={
+          <Badge variant={effectiveCfg.enabled ? "success" : "warning"}>
+            {effectiveCfg.enabled ? "Active" : "Disabled"}
+          </Badge>
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={reindexMutation.isPending}
+              onClick={() => reindexMutation.mutate(true)}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Sync Pending
+            </Button>
+            <Button
+              size="sm"
+              disabled={reindexMutation.isPending}
+              onClick={() => reindexMutation.mutate(false)}
+            >
+              <Database className="h-3.5 w-3.5" />
+              {reindexMutation.isPending ? "Reindexing..." : "Reindex All Published"}
+            </Button>
+          </>
+        }
+      />
 
       {/* Knowledge Base Overview Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -197,7 +199,7 @@ export default function AdminAiAssistantPage() {
                 Supported Languages
               </span>
               <div className="flex flex-wrap gap-2">
-                {(["en", "hi", "gu"] as LanguageCode[]).map((lang) => (
+                {(["en", "hi", "gu", "mr"] as LanguageCode[]).map((lang) => (
                   <button
                     key={lang}
                     type="button"

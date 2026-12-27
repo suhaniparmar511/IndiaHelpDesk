@@ -9,13 +9,13 @@
     "loading": "Loading...",
     "officialPortal": "Official portal",
     "viewGuide": "View guide",
-    "viewDetails": "View details",
+    "viewDetails": "View Details",
     "backToHome": "Back to Home",
     "gujarat": "Gujarat",
     "allIndia": "All India"
   },
   "nav": {
-    "tagline": "Government Services. Made Simple.",
+    "tagline": "Your Services, Simplified",
     "home": "Home",
     "services": "Explore Services",
     "schemes": "Schemes",
@@ -202,7 +202,14 @@
     "applyOfficial": "Apply on Official Website",
     "trackStatus": "Track Application Status",
     "importantNotes": "Important Notes",
-    "translationPendingNotice": "Full translation for this service in your selected language is currently under review. Verified details are shown below."
+    "translationPendingNotice": "Full translation for this service in your selected language is currently under review. Verified details are shown below.",
+    "stepProgress": "Step {current} of {total}",
+    "previousStep": "Previous Step",
+    "nextStep": "Next Step",
+    "mandatory": "Mandatory",
+    "optionalBadge": "Optional",
+    "pendingReview": "Pending Review",
+    "applicableRegion": "Applicable Region"
   },
   "schemes": {
     "title": "Government Schemes",
@@ -232,6 +239,9 @@
     "visitOfficialPortal": "Visit Official Portal",
     "relatedSchemes": "Related Schemes",
     "loading": "Loading scheme details...",
+    "notFoundTitle": "Scheme not found",
+    "notFoundDesc": "This scheme may have been unpublished or moved.",
+    "browseAll": "Browse All Schemes",
     "audiences": {
       "Students": "Students",
       "Farmers": "Farmers",
@@ -289,6 +299,11 @@
     "guidanceLabel": "Guidance Assistant",
     "fallbackNotice": "The live AI RAG backend is not connected yet. Here are verified service guides from our directory that may help with your query, or you can browse the full directory.",
     "officialRefs": "Official References:",
+    "sourcesLabel": "Sources & References",
+    "conversations": "Saved Conversations",
+    "suggestedLabel": "Suggested Questions",
+    "illustrationTitle": "Multilingual AI Service Assistant",
+    "illustrationCaption": "Ask in English, हिन्दी, ગુજરાતી, or मराठी and get grounded answers from verified records.",
     "viewGuidePrefix": "View guide:",
     "helpfulToast": "Feedback noted. Thank you!",
     "improveToast": "Feedback recorded for improvement.",
@@ -316,40 +331,100 @@
     "ageLabel": "Age Group",
     "selectAge": "Select age group",
     "ageOptions": [
-      { "value": "Under 18", "label": "Under 18" },
-      { "value": "18-25", "label": "18 – 25 years" },
-      { "value": "26-45", "label": "26 – 45 years" },
-      { "value": "46-59", "label": "46 – 59 years" },
-      { "value": "60+", "label": "60 years & above" }
+      {
+        "value": "Under 18",
+        "label": "Under 18"
+      },
+      {
+        "value": "18-25",
+        "label": "18 – 25 years"
+      },
+      {
+        "value": "26-45",
+        "label": "26 – 45 years"
+      },
+      {
+        "value": "46-59",
+        "label": "46 – 59 years"
+      },
+      {
+        "value": "60+",
+        "label": "60 years & above"
+      }
     ],
     "step2Title": "Occupation & Education",
     "occLabel": "Primary Role / Occupation",
     "selectOcc": "Select occupation",
     "occOptions": [
-      { "value": "Student", "label": "Student" },
-      { "value": "Farmer", "label": "Farmer" },
-      { "value": "Salaried / Employee", "label": "Salaried / Employee" },
-      { "value": "Business Owner", "label": "Business Owner / Entrepreneur" },
-      { "value": "Unemployed / Jobseeker", "label": "Jobseeker" },
-      { "value": "Senior Citizen", "label": "Retired / Senior Citizen" }
+      {
+        "value": "Student",
+        "label": "Student"
+      },
+      {
+        "value": "Farmer",
+        "label": "Farmer"
+      },
+      {
+        "value": "Salaried / Employee",
+        "label": "Salaried / Employee"
+      },
+      {
+        "value": "Business Owner",
+        "label": "Business Owner / Entrepreneur"
+      },
+      {
+        "value": "Unemployed / Jobseeker",
+        "label": "Jobseeker"
+      },
+      {
+        "value": "Senior Citizen",
+        "label": "Retired / Senior Citizen"
+      }
     ],
     "eduLabel": "Education Level",
     "selectEdu": "Select education level",
     "eduOptions": [
-      { "value": "School", "label": "School (Primary / Secondary)" },
-      { "value": "Diploma / ITI", "label": "Diploma / ITI" },
-      { "value": "Undergraduate", "label": "Undergraduate" },
-      { "value": "Postgraduate", "label": "Postgraduate" },
-      { "value": "Other", "label": "Other" }
+      {
+        "value": "School",
+        "label": "School (Primary / Secondary)"
+      },
+      {
+        "value": "Diploma / ITI",
+        "label": "Diploma / ITI"
+      },
+      {
+        "value": "Undergraduate",
+        "label": "Undergraduate"
+      },
+      {
+        "value": "Postgraduate",
+        "label": "Postgraduate"
+      },
+      {
+        "value": "Other",
+        "label": "Other"
+      }
     ],
     "step3Title": "Household Income & Desired Benefit",
     "incomeLabel": "Annual Household Income Range",
     "selectIncome": "Select income range",
     "incomeOptions": [
-      { "value": "Up to ₹1.5 Lakh", "label": "Up to ₹1.5 Lakh" },
-      { "value": "₹1.5 – ₹3 Lakh", "label": "₹1.5 – ₹3 Lakh" },
-      { "value": "₹3 – ₹6 Lakh", "label": "₹3 – ₹6 Lakh" },
-      { "value": "Above ₹6 Lakh", "label": "Above ₹6 Lakh" }
+      {
+        "value": "Up to ₹1.5 Lakh",
+        "label": "Up to ₹1.5 Lakh"
+      },
+      {
+        "value": "₹1.5 – ₹3 Lakh",
+        "label": "₹1.5 – ₹3 Lakh"
+      },
+      {
+        "value": "₹3 – ₹6 Lakh",
+        "label": "₹3 – ₹6 Lakh"
+      },
+      {
+        "value": "Above ₹6 Lakh",
+        "label": "Above ₹6 Lakh"
+      }
     ],
     "benefitLabel": "Desired Scheme Category",
     "allCategoriesOption": "All Scheme Categories",
@@ -361,8 +436,13 @@
     "agePrefix": "Age:",
     "rolePrefix": "Role:",
     "incomePrefix": "Income:",
-    "verifyCriteria": "Verify criteria →",
+    "verifyCriteria": "View Details",
     "nextStep": "Next Step",
+    "findMatching": "Find Matching Schemes",
+    "editLabel": "Edit",
+    "potentialMatch": "Potential Match",
+    "noMatchesTitle": "No matching schemes found",
+    "noMatchesDesc": "Try changing your state or selecting All Scheme Categories to see more central and state schemes.",
     "browseAllSchemes": "Browse All Schemes"
   },
   "checklist": {
@@ -521,7 +601,10 @@
     "cancelRecording": "Cancel",
     "recordingPreview": "Your Recording Preview",
     "transcribing": "Uploading & transcribing audio...",
-    "generatingAudio": "Generating audio..."
+    "generatingAudio": "Generating audio...",
+    "openingService": "Opening {title}...",
+    "openGuideNow": "Open Guide Now",
+    "suggestedServices": "Matching Government Services"
   },
   "carousel": {
     "heading": "Explore Government Services",
@@ -540,7 +623,9 @@
     "clearSearch": "Clear search",
     "typeService": "Service",
     "typeScheme": "Scheme",
-    "typeCategory": "Category"
+    "typeCategory": "Category",
+    "suggestedServices": "Suggested Services",
+    "relatedServices": "Related Services"
   },
   "categoryDetail": {
     "publishedCount": "{count} published services",

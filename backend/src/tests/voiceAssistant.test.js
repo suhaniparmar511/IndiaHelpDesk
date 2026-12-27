@@ -14,6 +14,7 @@ const {
 const { detectLanguage } = require("../ai/retrieval/queryAnalyzer");
 const Category = require("../models/Category");
 const Service = require("../models/Service");
+const { reindexAll } = require("../ai/retrieval/knowledgeSyncService");
 
 let mongoServer;
 
@@ -29,22 +30,94 @@ describe("Multilingual AI Voice Assistant & 22-Language Support Tests", () => {
       status: "published",
     });
 
-    await Service.create({
-      title: {
-        en: "Aadhaar Card Download",
-        hi: "आधार कार्ड डाउनलोड",
-        gu: "આધાર કાર્ડ ડાઉનલોડ",
+    await Service.create([
+      {
+        title: {
+          en: "Aadhaar Card Download",
+          hi: "आधार कार्ड डाउनलोड",
+          gu: "આધાર કાર્ડ ડાઉનલોડ",
+          mr: "आधार कार्ड डाउनलोड",
+        },
+        slug: "aadhaar-card-download",
+        shortDescription: {
+          en: "Download e-Aadhaar online via UIDAI myAadhaar portal.",
+        },
+        category: cat._id,
+        keywords: ["aadhaar", "uidai", "download"],
+        status: "published",
+        verificationStatus: "verified",
+        officialApplicationUrl: "https://myaadhaar.uidai.gov.in/",
       },
-      slug: "aadhaar-card-download",
-      shortDescription: {
-        en: "Download e-Aadhaar online via UIDAI myAadhaar portal.",
+      {
+        title: {
+          en: "New PAN Card Application",
+          hi: "नया पैन कार्ड आवेदन",
+          gu: "નવું PAN કાર્ડ અરજી",
+          mr: "नवीन पॅन कार्ड अर्ज",
+        },
+        slug: "new-pan-card-application",
+        shortDescription: {
+          en: "Apply for a new PAN card online via NSDL Protean or UTIITSL.",
+        },
+        category: cat._id,
+        keywords: ["pan", "pancard", "tax"],
+        status: "published",
+        verificationStatus: "verified",
+        officialApplicationUrl: "https://www.onlineservices.nsdl.com/",
       },
-      category: cat._id,
-      keywords: ["aadhaar", "uidai", "card"],
-      status: "published",
-      verificationStatus: "verified",
-      officialApplicationUrl: "https://myaadhaar.uidai.gov.in/",
-    });
+      {
+        title: {
+          en: "Income Certificate",
+          hi: "आय प्रमाण पत्र",
+          gu: "આવકનો દાખલો",
+          mr: "उत्पन्नाचा दाखला",
+        },
+        slug: "income-certificate",
+        shortDescription: {
+          en: "Apply for an official Income Certificate online.",
+        },
+        category: cat._id,
+        keywords: ["income", "certificate", "aavak", "dakhlo"],
+        status: "published",
+        verificationStatus: "verified",
+        officialApplicationUrl: "https://www.digitalgujarat.gov.in/",
+      },
+      {
+        title: {
+          en: "Driving Licence",
+          hi: "ड्राइविंग लाइसेंस",
+          gu: "ડ્રાઇવિંગ લાઇસન્સ",
+          mr: "ड्रायव्हिंग लायसन्स",
+        },
+        slug: "driving-licence",
+        shortDescription: {
+          en: "Apply for a Learner or Permanent Driving Licence on Parivahan.",
+        },
+        category: cat._id,
+        keywords: ["driving", "licence", "license", "parivahan"],
+        status: "published",
+        verificationStatus: "verified",
+        officialApplicationUrl: "https://parivahan.gov.in/",
+      },
+      {
+        title: {
+          en: "Ration Card Status",
+          hi: "राशन कार्ड स्थिति",
+          gu: "રેશન કાર્ડ સ્થિતિ",
+          mr: "रेशन कार्ड स्थिती",
+        },
+        slug: "ration-card-status",
+        shortDescription: {
+          en: "Check your Ration Card application and entitlement status.",
+        },
+        category: cat._id,
+        keywords: ["ration", "pds", "nfsp"],
+        status: "published",
+        verificationStatus: "verified",
+        officialApplicationUrl: "https://nfsa.gov.in/",
+      },
+    ]);
+    await reindexAll();
   });
 
   after(async () => {
@@ -164,6 +237,29 @@ describe("Multilingual AI Voice Assistant & 22-Language Support Tests", () => {
         "@cf/openai/whisper-large-v3-turbo"
       );
 
+      // Whisper silence hallucination ("Thank you." with low logprob / VAD=0) -> 422 rejected
+      global.fetch = async () =>
+        new Response(
+          JSON.stringify({
+            success: true,
+            result: {
+              text: "Thank you.",
+              transcription_info: { duration: 2, duration_after_vad: 2 },
+              segments: [{ avg_logprob: -0.76, no_speech_prob: 0.6 }],
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      const hallucinationRes = await request(app)
+        .post("/api/ai/voice/transcribe")
+        .attach("file", fakeAudio, {
+          filename: "silence.webm",
+          contentType: "audio/webm",
+        })
+        .field("language", "en");
+      assert.equal(hallucinationRes.status, 422);
+      assert.notEqual(hallucinationRes.body.text, "Thank you.");
+
       // 429 quota exhausted -> 429 with fallbackToBrowserStt
       global.fetch = async () =>
         new Response(JSON.stringify({ success: false }), { status: 429 });
@@ -209,5 +305,50 @@ describe("Multilingual AI Voice Assistant & 22-Language Support Tests", () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.data.detectedLanguage, "mr");
     assert.ok(res.body.data.message.content.length > 10);
+  });
+
+  it("6. Service intent matching & validated navigation works for PAN, Aadhaar, Income, Driving, Ration, and blocks greetings/nonexistent", async () => {
+    const cases = [
+      ["How can I apply for a PAN card?", "/services/new-pan-card-application"],
+      ["How can I download my Aadhaar card?", "/services/aadhaar-card-download"],
+      ["How do I apply for an income certificate?", "/services/income-certificate"],
+      ["How can I apply for a driving licence?", "/services/driving-licence"],
+      ["How do I check my ration card status?", "/services/ration-card-status"],
+    ];
+
+    for (const [question, expectedUrl] of cases) {
+      const res = await request(app).post("/api/ai/chat").send({
+        message: question,
+        language: "en",
+      });
+      assert.equal(res.status, 200);
+      assert.equal(
+        res.body.data.navigation?.shouldNavigate,
+        true,
+        `Expected shouldNavigate=true for "${question}", got ${JSON.stringify(
+          res.body.data.navigation
+        )}`
+      );
+      assert.equal(res.body.data.navigation?.url, expectedUrl);
+    }
+
+    // Greeting must never redirect
+    const greetRes = await request(app).post("/api/ai/chat").send({
+      message: "Hello",
+      language: "en",
+    });
+    assert.equal(greetRes.status, 200);
+    assert.equal(greetRes.body.data.intent, "greeting");
+    assert.equal(greetRes.body.data.navigation?.shouldNavigate, false);
+    assert.equal(greetRes.body.data.navigation?.url, null);
+
+    // Nonexistent service must never redirect
+    const missingRes = await request(app).post("/api/ai/chat").send({
+      message: "How do I apply for a Mars colonization permit?",
+      language: "en",
+    });
+    assert.equal(missingRes.status, 200);
+    assert.equal(missingRes.body.data.navigation?.shouldNavigate, false);
+    assert.equal(missingRes.body.data.navigation?.url, null);
   });
 });

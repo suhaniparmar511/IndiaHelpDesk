@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
-import { Eye, EyeOff, Landmark, Lock } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Landmark, Lock, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/common/Card";
 import { Input } from "@/components/common/Input";
 import { Button } from "@/components/common/Button";
 import { useToast } from "@/contexts/ToastContext";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { BRAND_SLOGAN } from "@/constants/brand";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -56,27 +57,29 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F5F6] px-4 py-12">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#643143] text-white">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#643143] text-white shadow-[0_6px_18px_rgba(100,49,67,0.25)]">
             <Landmark className="h-6 w-6" />
           </span>
-          <h1 className="mt-4 font-heading text-2xl font-bold text-[#292329]">
+          <h1 className="mt-4 font-heading text-2xl font-bold tracking-tight text-[#292329]">
             IndiaHelpDesk Admin
           </h1>
-          <p className="mt-1 text-sm text-[#766B71]">
-            Sign in with your administrator account to manage services,
-            schemes, and official sources.
+          <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#643143]">
+            {BRAND_SLOGAN}
+          </p>
+          <p className="mt-2 text-sm text-[#766B71]">
+            Sign in with your administrator credentials to manage catalogue content and official sources.
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8">
+        <Card className="border-t-4 border-t-[#643143] p-6 sm:p-8 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-4">
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
+                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#C64747]"
               >
                 {errorMessage}
               </div>
@@ -134,14 +137,19 @@ export default function AdminLoginPage() {
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-[#766B71]">
-            Protected by JWT authentication and role-based access control.
-          </p>
+          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-[#EADFE3] pt-4 text-[11px] text-[#766B71]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#16845B]" />
+            <span>Protected by JWT &amp; role-based access control</span>
+          </div>
         </Card>
 
         <p className="text-center text-xs text-[#766B71]">
-          <Link href="/" className="text-[#643143] hover:underline">
-            ← Return to public website
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 font-medium text-[#643143] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Return to public website
           </Link>
         </p>
       </div>

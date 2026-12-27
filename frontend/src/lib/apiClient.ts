@@ -7,7 +7,7 @@ export const ADMIN_TOKEN_KEY = "ihd_admin_token";
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
-  timeout: 15000,
+  timeout: 25000,
   headers: {
     "Content-Type": "application/json",
   },

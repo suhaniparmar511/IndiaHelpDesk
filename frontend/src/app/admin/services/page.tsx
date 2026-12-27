@@ -18,6 +18,7 @@ import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { useToast } from "@/contexts/ToastContext";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import {
   getApiErrorMessage,
@@ -113,36 +114,33 @@ export default function AdminServicesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-[#292329]">
-            Manage Services
-          </h1>
-          <p className="mt-1 text-xs text-[#766B71]">
-            Search, filter, publish, archive, edit, or delete government service guides.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setBulkResult(null);
-              setBulkOpen(true);
-            }}
-          >
-            <Upload className="h-4 w-4" />
-            Bulk Import
-          </Button>
-          <Link href="/admin/services/new">
-            <Button size="sm">
-              <Plus className="h-4 w-4" />
-              Add New Service
+      <AdminPageHeader
+        title="Manage Services"
+        description="Search, filter, publish, archive, edit, or delete government service guides."
+        badge={<Badge variant="default">{pagination.total} total</Badge>}
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setBulkResult(null);
+                setBulkOpen(true);
+              }}
+            >
+              <Upload className="h-4 w-4" />
+              Bulk Import
             </Button>
-          </Link>
-        </div>
-      </div>
+            <Link href="/admin/services/new">
+              <Button size="sm">
+                <Plus className="h-4 w-4" />
+                Add New Service
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {/* Filters */}
       <Card className="p-4">
@@ -285,8 +283,9 @@ export default function AdminServicesPage() {
                     service.category && typeof service.category === "object"
                       ? service.category.name.en
                       : "Uncategorized";
-                  const hasHi = Boolean(service.title.hi.trim());
-                  const hasGu = Boolean(service.title.gu.trim());
+                  const hasHi = Boolean(service.title.hi?.trim());
+                  const hasGu = Boolean(service.title.gu?.trim());
+                  const hasMr = Boolean(service.title.mr?.trim());
 
                   return (
                     <tr key={service.id} className="hover:bg-[#F8F5F6]/50">
@@ -307,6 +306,7 @@ export default function AdminServicesPage() {
                           <Badge variant="success">EN</Badge>
                           <Badge variant={hasHi ? "success" : "warning"}>HI</Badge>
                           <Badge variant={hasGu ? "success" : "warning"}>GU</Badge>
+                          <Badge variant={hasMr ? "success" : "warning"}>MR</Badge>
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
@@ -412,8 +412,8 @@ export default function AdminServicesPage() {
       />
 
       {bulkOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#292329]/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-2xl border border-[#EADFE3] bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#292329]/50 p-3 backdrop-blur-xs sm:p-4">
+          <div className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#EADFE3] bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-[#EADFE3] pb-3">
               <div>
                 <h2 className="font-heading text-lg font-bold text-[#292329]">

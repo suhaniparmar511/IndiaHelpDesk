@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Search } from "lucide-react";
+import { Building2, ExternalLink, Search } from "lucide-react";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { DisclaimerBanner } from "@/components/common/DisclaimerBanner";
 import { Card } from "@/components/common/Card";
@@ -109,10 +109,18 @@ export function SchemesDirectoryClient() {
         </div>
 
         {schemesQuery.isLoading ? (
-          <div className="grid gap-5 md:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="h-56 animate-pulse p-6">
-                <div className="h-5 w-40 rounded bg-[#F8F5F6]" />
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Card key={i} className="h-72 animate-pulse p-6">
+                <div className="flex gap-2">
+                  <div className="h-5 w-20 rounded-full bg-[#F8F5F6]" />
+                  <div className="h-5 w-28 rounded-full bg-[#F8F5F6]" />
+                </div>
+                <div className="mt-4 h-6 w-3/4 rounded bg-[#F8F5F6]" />
+                <div className="mt-3 h-4 w-full rounded bg-[#F8F5F6]" />
+                <div className="mt-2 h-4 w-5/6 rounded bg-[#F8F5F6]" />
+                <div className="mt-5 h-16 w-full rounded-xl bg-[#F8F5F6]" />
+                <div className="mt-6 h-10 w-full rounded-lg bg-[#F8F5F6]" />
               </Card>
             ))}
           </div>
@@ -137,14 +145,15 @@ export function SchemesDirectoryClient() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {filtered.map((scheme) => (
               <Card
                 key={scheme.slug}
                 hover
-                className="flex flex-col justify-between p-6"
+                className="flex h-full flex-col justify-between rounded-2xl border border-[#EADFE3] bg-white p-6 transition-all duration-200 hover:border-[#643143]/40 hover:shadow-md"
               >
-                <div>
+                <div className="flex flex-col">
+                  {/* Top section: badges */}
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="burgundy">
                       {t(`schemes.audiences.${scheme.audience}`)}
@@ -156,39 +165,56 @@ export function SchemesDirectoryClient() {
                       · {scheme.state}
                     </Badge>
                   </div>
-                  <h2 className="mt-3 font-heading text-lg font-bold text-[#292329]">
+
+                  {/* Main content */}
+                  <h2 className="mt-3.5 line-clamp-2 font-heading text-lg font-bold leading-snug text-[#292329]">
                     {scheme.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#766B71]">
+
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#766B71]">
                     {scheme.shortBenefit}
                   </p>
-                  <div className="mt-4 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#643143]">
-                      {t("schemes.eligibilityPreview")}
-                    </p>
-                    <p className="mt-1 text-xs text-[#292329]">
-                      {scheme.eligibilityPreview}
-                    </p>
-                  </div>
+
+                  {scheme.ministry && (
+                    <div className="mt-3 flex items-center gap-1.5 text-xs text-[#766B71]">
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-[#643143]" />
+                      <span className="line-clamp-1">{scheme.ministry}</span>
+                    </div>
+                  )}
+
+                  {/* Eligibility preview */}
+                  {scheme.eligibilityPreview && (
+                    <div className="mt-4 rounded-xl border border-[#EADFE3] bg-[#F8F5F6] p-3.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#643143]">
+                        {t("schemes.eligibilityPreview")}
+                      </p>
+                      <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#292329]">
+                        {scheme.eligibilityPreview}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#EADFE3] pt-4">
+                {/* Bottom section */}
+                <div className="mt-5 flex flex-col gap-3 border-t border-[#EADFE3] pt-4">
                   <Link
                     href={`/schemes/${scheme.slug}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#643143] hover:underline"
+                    className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#643143] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#643546] active:bg-[#522837] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#643143]/40 focus-visible:ring-offset-2"
                   >
-                    {t("common.viewDetails")}{" "}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    {t("common.viewDetails")}
                   </Link>
-                  <a
-                    href={scheme.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#766B71] hover:text-[#643143]"
-                  >
-                    {scheme.officialPortalName}
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+
+                  {scheme.officialUrl && scheme.officialPortalName && (
+                    <a
+                      href={scheme.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#766B71] transition-colors hover:text-[#643143]"
+                    >
+                      <span className="truncate">{scheme.officialPortalName}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  )}
                 </div>
               </Card>
             ))}

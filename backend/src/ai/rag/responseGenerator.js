@@ -1,4 +1,5 @@
 const { generateWithLlm } = require("./llmProvider");
+const { resolveAadhaarDocumentAnswer } = require("./aadhaarDocGuidance");
 
 const LABELS = {
   en: {
@@ -15,6 +16,8 @@ const LABELS = {
       "Preliminary Guidance: IndiaHelpDesk is an independent guidance platform and does not issue official approvals.",
     piiWarning:
       "Privacy Notice: Please never share Aadhaar numbers, PAN numbers, OTPs, or bank account numbers in chat.",
+    greeting:
+      "Hello! I am IndiaHelpDesk AI. Ask me about any Indian government service or scheme—such as PAN Card, Aadhaar Card, Income Certificate, Driving Licence, or Ration Card—and I will guide you to the right service page.",
     offTopic:
       "I am IndiaHelpDesk AI, focused on Indian government services, schemes, eligibility, documents, and official portals. Please ask a question about a government service or scheme.",
     injectionRefusal:
@@ -39,6 +42,8 @@ const LABELS = {
       "प्रारंभिक मार्गदर्शन: IndiaHelpDesk एक स्वतंत्र मार्गदर्शन मंच है और आधिकारिक स्वीकृति जारी नहीं करता।",
     piiWarning:
       "गोपनीयता सूचना: कृपया चैट में कभी भी आधार संख्या, पैन नंबर, ओटीपी या बैंक खाता संख्या साझा न करें।",
+    greeting:
+      "नमस्ते! मैं IndiaHelpDesk AI हूँ। आप मुझसे किसी भी भारतीय सरकारी सेवा या योजना—जैसे पैन कार्ड, आधार कार्ड, आय प्रमाण पत्र, ड्राइविंग लाइसेंस या राशन कार्ड—के बारे में पूछ सकते हैं।",
     offTopic:
       "मैं IndiaHelpDesk AI हूँ और भारतीय सरकारी सेवाओं, योजनाओं, पात्रता और दस्तावेज़ों से जुड़े प्रश्नों में सहायता करता हूँ। कृपया किसी सरकारी सेवा या योजना के बारे में पूछें।",
     injectionRefusal:
@@ -63,6 +68,8 @@ const LABELS = {
       "પ્રાથમિક માર્ગદર્શન: IndiaHelpDesk એક સ્વતંત્ર માર્ગદર્શન પ્લેટફોર્મ છે અને સત્તાવાર મંજૂરી આપતું નથી.",
     piiWarning:
       "ગોપનીયતા સૂચના: કૃપા કરીને ચેટમાં ક્યારેય આધાર નંબર, PAN નંબર, OTP અથવા બેંક ખાતા નંબર શેર કરશો નહીં.",
+    greeting:
+      "નમસ્તે! હું IndiaHelpDesk AI છું. તમે મને કોઈપણ ભારતીય સરકારી સેવા કે યોજના—જેમ કે PAN કાર્ડ, આધાર કાર્ડ, આવકનો દાખલો, ડ્રાઇવિંગ લાઇસન્સ અથવા રેશન કાર્ડ—વિશે પૂછી શકો છો.",
     offTopic:
       "હું IndiaHelpDesk AI છું અને ભારતીય સરકારી સેવાઓ, યોજનાઓ, પાત્રતા અને દસ્તાવેજો અંગે મદદ કરું છું. કૃપા કરીને કોઈ સરકારી સેવા કે યોજના વિશે પૂછો.",
     injectionRefusal:
@@ -87,6 +94,8 @@ const LABELS = {
       "प्राथमिक मार्गदर्शन: IndiaHelpDesk हे एक स्वतंत्र मार्गदर्शन व्यासपीठ आहे आणि अधिकृत मंजुरी देत नाही.",
     piiWarning:
       "गोपनीयता सूचना: कृपया चॅटमध्ये कधीही आधार क्रमांक, पॅन क्रमांक, ओटीपी किंवा बँक खाते क्रमांक शेअर करू नका.",
+    greeting:
+      "नमस्कार! मी IndiaHelpDesk AI आहे. तुम्ही मला कोणत्याही भारतीय सरकारी सेवेबद्दल किंवा योजनेबद्दल—जसे की पॅन कार्ड, आधार कार्ड, उत्पन्न दाखला, ड्रायव्हिंग लायसन्स किंवा रेशन कार्ड—विचारू शकता.",
     offTopic:
       "मी IndiaHelpDesk AI आहे आणि भारतीय सरकारी सेवा, योजना, पात्रता आणि कागदपत्रांशी संबंधित प्रश्नांमध्ये मदत करतो.",
     injectionRefusal:
@@ -250,6 +259,16 @@ async function generateRagAnswer({
     };
   }
 
+  if (analysis.intent === "greeting") {
+    return {
+      content: L.greeting,
+      sources: [],
+      relatedServiceSlugs: [],
+      relatedSchemeSlugs: [],
+      tokensUsed: 0,
+    };
+  }
+
   if (analysis.intent === "off_topic") {
     return {
       content: L.offTopic,
@@ -257,6 +276,17 @@ async function generateRagAnswer({
       relatedServiceSlugs: [],
       relatedSchemeSlugs: [],
       tokensUsed: 0,
+    };
+  }
+
+  // Handle direct Aadhaar document-alternative / HoF / follow-up questions with verified UIDAI rules
+  const aadhaarDocAnswer = resolveAadhaarDocumentAnswer(analysis, history);
+  if (aadhaarDocAnswer) {
+    return {
+      ...aadhaarDocAnswer,
+      content: analysis.hasPii
+        ? `${L.piiWarning}\n\n${aadhaarDocAnswer.content}`
+        : aadhaarDocAnswer.content,
     };
   }
 

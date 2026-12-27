@@ -20,6 +20,7 @@ import { Card } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { useToast } from "@/contexts/ToastContext";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { DeleteConfirmModal } from "@/components/admin/DeleteConfirmModal";
 import {
   getApiErrorMessage,
@@ -210,20 +211,17 @@ export default function AdminSourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-[#292329]">
-            Official Sources Verification
-          </h1>
-          <p className="mt-1 text-xs text-[#766B71]">
-            Register official government URLs and manually verify their authenticity. New URLs always start unverified.
-          </p>
-        </div>
-        <Button size="sm" onClick={openCreateModal}>
-          <Plus className="h-4 w-4" />
-          Add Official Source
-        </Button>
-      </div>
+      <AdminPageHeader
+        title="Official Sources Verification"
+        description="Register official government URLs and manually verify their authenticity. New URLs always start unverified."
+        badge={<Badge variant="default">{pagination.total} sources</Badge>}
+        actions={
+          <Button size="sm" onClick={openCreateModal}>
+            <Plus className="h-4 w-4" />
+            Add Official Source
+          </Button>
+        }
+      />
 
       {/* Filters */}
       <Card className="p-4">
@@ -458,11 +456,11 @@ export default function AdminSourcesPage() {
       {/* Add / Edit Source Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <Card className="w-full max-w-lg p-6 shadow-xl">
+          <Card className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto p-5 shadow-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-[#EADFE3] pb-3">
               <h2 className="font-heading text-lg font-semibold text-[#292329]">
                 {editingSource ? "Edit Official Source" : "Add Official Source"}

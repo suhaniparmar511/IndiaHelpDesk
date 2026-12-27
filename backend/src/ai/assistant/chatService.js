@@ -6,6 +6,7 @@ const AppError = require("../../utils/AppError");
 const { analyzeQuery } = require("../retrieval/queryAnalyzer");
 const { retrieveKnowledge } = require("../retrieval/retriever");
 const { generateRagAnswer } = require("../rag/responseGenerator");
+const { resolveServiceNavigation } = require("./serviceNavigator");
 
 async function getOrCreateAiConfig() {
   let config = await AiConfig.findOne({ key: "default" });
@@ -46,19 +47,23 @@ async function handleChat({
   }
 
   const analysis = analyzeQuery(message, effectiveHistory, language);
-  const retrieved = analysis.isInjection
-    ? []
-    : await retrieveKnowledge(analysis, {
-        limit: config.retrievalLimit || 5,
-        confidenceThreshold: config.confidenceThreshold ?? 0.15,
-      });
+  const retrieved =
+    analysis.isInjection || analysis.intent === "greeting"
+      ? []
+      : await retrieveKnowledge(analysis, {
+          limit: config.retrievalLimit || 5,
+          confidenceThreshold: config.confidenceThreshold ?? 0.15,
+        });
 
-  const answer = await generateRagAnswer({
-    analysis,
-    history: effectiveHistory,
-    retrievedItems: retrieved,
-    responseLength: config.responseLength || "standard",
-  });
+  const [answer, navResult] = await Promise.all([
+    generateRagAnswer({
+      analysis,
+      history: effectiveHistory,
+      retrievedItems: retrieved,
+      responseLength: config.responseLength || "standard",
+    }),
+    resolveServiceNavigation({ analysis, retrievedItems: retrieved }),
+  ]);
 
   const now = new Date();
   const userMsg = {
@@ -110,6 +115,10 @@ async function handleChat({
     conversationId: conversationDoc ? conversationDoc._id.toString() : null,
     detectedLanguage: analysis.language,
     intent: analysis.intent,
+    recognizedQuestion: message,
+    matchedService: navResult.matchedService,
+    suggestions: navResult.suggestions,
+    navigation: navResult.navigation,
     message: assistantMsg,
   };
 }
